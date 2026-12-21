@@ -564,7 +564,7 @@ function vHome(){
   </div></div>`;
   h+=`<div class="sect"><h2>Предметы</h2>`;
   if(!data.subjects.length){
-    h+=`<div class="panel empty">${ic('db')}<h3>Пока нет вопросов</h3><p>Импортируйте файл с вопросами (.txt или .json) — тот же самый, что вы использовали в старом приложении.</p><div class="btnrow"><button class="btn" data-action="nav" data-view="data">${ic('upload')} Импортировать файл</button><button class="btn ghost" data-action="load-demo">Загрузить демо-набор</button></div></div>`;
+    h+=`<div class="panel empty">${ic('db')}<h3>Пока нет вопросов</h3><p>Импортируйте файл с вопросами (.txt или .json) — тот же самый, что вы использовали в старом приложении.</p></div>`;
   }else{
     h+=`<div class="panel slist">`+data.subjects.map(s=>`<div class="srow">
       <button class="main" data-action="open-subject-overview" data-id="${esc(s.id)}" title="Открыть обзор предмета"><div class="sname">${esc(s.name)}</div><div class="scount">${s.questions.length} ${plural(s.questions.length,'вопрос','вопроса','вопросов')}</div></button>
