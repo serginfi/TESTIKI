@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="metaTheme" content="#f2f3f5">
 <title>Аккредитация — тренажёр</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cd7'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='19' font-weight='700' fill='%23fff' text-anchor='middle'%3EП%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cd7'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='19' font-weight='700' fill='%23fff' text-anchor='middle'%3EА%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,7 +38,7 @@ html[data-theme="dark"]{
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{
   font:15.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   background:var(--bg);color:var(--ink);
@@ -123,6 +123,7 @@ html[data-theme="dark"] .tabbar .bdg{color:#16090b}
 /* generic surfaces */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .sect{margin-top:22px}
+#settingsSect{scroll-margin-top:calc(var(--head-h) + 8px)}
 .sect>h2{font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 2px 8px}
 .muted{color:var(--muted)}
 .small{font-size:13.5px}
@@ -150,7 +151,7 @@ html[data-theme="dark"] .tabbar .bdg{color:#16090b}
 /* subject list */
 .slist .srow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line2)}
 .slist .srow:first-child{border-top:0}
-.srow .sname{font-weight:600;font-size:15px}
+.srow .sname{font-weight:600;font-size:15px;overflow-wrap:anywhere}
 .srow .scount{font-size:13px;color:var(--muted)}
 .srow .main{flex:1;min-width:0;text-align:left;padding:2px 0;border-radius:6px}
 .srow .main:hover .sname{color:var(--brand)}
@@ -214,15 +215,17 @@ html[data-theme="dark"] .tabbar .bdg{color:#16090b}
 .ovtools.bottom .cddmenu{top:auto;bottom:calc(100% + 4px)}
 .ovcount{font-size:13px;color:var(--muted);margin:0 2px 8px}
 .ovlist{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.ovrow{display:block;width:100%;text-align:left;padding:11px 14px;border-top:1px solid var(--line2);content-visibility:auto;contain-intrinsic-size:auto 76px}
+.ovrow{display:block;width:100%;text-align:left;padding:11px 14px;border-top:1px solid var(--line2)}
 .ovrow:first-child{border-top:0}
 .ovrow:hover{background:var(--surface2)}
 .ovrow .qtext{font-size:14.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ovrow .qmeta{display:flex;gap:8px;align-items:center;margin-top:5px;font-size:12px;color:var(--muted)}
 .ovrow .qmeta .subj{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qmeta .subj{overflow-wrap:anywhere}
 
 /* question detail / review */
 .qhead{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.qhead .tag.brand{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .qtext{font-size:17px;line-height:1.5;font-weight:600;margin:8px 0 14px;white-space:pre-wrap}
 .qimg{border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;max-height:300px;object-fit:contain;background:var(--surface2)}
 .opt{display:flex;width:100%;align-items:flex-start;gap:10px;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:8px;font-size:15px;line-height:1.4;transition:border-color .12s,background .12s}
@@ -335,8 +338,8 @@ body.seq-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 /* data tab */
 .drow{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--line2)}
 .drow:first-child{border-top:0}
-.drow .dt{font-weight:600;font-size:15px}
-.drow .dd{font-size:13px;color:var(--muted)}
+.drow .dt{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.drow .dd{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .storagebar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;margin-top:8px}
 .storagebar>div{height:100%;background:var(--brand)}
 .pastearea{width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.4;resize:vertical;outline:none}
@@ -413,13 +416,15 @@ h1.vt{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19Z"/><path d="M12 9.5v4.5M12 17.2v.01"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4c4-2.5 8 2.5 14 0v9c-6 2.5-10-2.5-14 0"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></symbol>
 </svg>
 
 <header class="head">
-  <div class="mark" aria-hidden="true">П</div>
+  <div class="mark" aria-hidden="true">А</div>
   <div class="name">Аккредитация</div>
   <div class="spacer"></div>
   <nav class="topnav" id="topnav" aria-label="Разделы"></nav>
+  <button class="iconbtn" data-action="open-settings" title="Настройки" aria-label="Настройки"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
   <button class="iconbtn" id="themeBtn" data-action="theme-cycle" title="Тема оформления" aria-label="Переключить тему"></button>
 </header>
 
@@ -470,7 +475,7 @@ let mistakes=lsGet(LS.mistakes,[]);
 if(!Array.isArray(mistakes))mistakes=[];
 let settings=Object.assign({theme:'auto',shuffleOptions:true,timerOn:true,randomCount:30,accent:'blue',navPinned:true,searchPos:'auto',searchFloat:false},lsGet(LS.settings,{}));
 let session=lsGet(LS.session,null);
-const ui={view:'home',ov:{search:'',subject:'all',type:'all',list:[],shown:60,idx:0},edit:null,lastResult:null,mapOpen:false,lock:false,timerId:null,seqOrder:null,matchSel:null,observer:null};
+const ui={view:'home',ov:{search:'',subject:'all',type:'all',list:[],shown:60,idx:0,scrollY:0},edit:null,lastResult:null,mapOpen:false,lock:false,timerId:null,seqOrder:null,matchSel:null,observer:null};
 const saveData=()=>lsSet(LS.data,data);
 const saveMistakes=()=>lsSet(LS.mistakes,mistakes);
 const saveSettings=()=>lsSet(LS.settings,settings);
@@ -719,7 +724,7 @@ function vOverview(){
   return `${pos==='top'?spacer:''}<h1 class="vt">Обзор вопросов</h1>
   <div class="${barCls}" id="ovbar">
     <div class="search">${ic('search')}<input id="ovsearch" placeholder="Поиск по тексту вопроса" value="${esc(f.search)}" autocomplete="off"><button type="button" class="searchclear" id="ovsearchClear" data-action="clear-search" aria-label="Очистить поиск" ${f.search?'':'hidden'}>${ic('x')}</button></div>
-    <div class="cdd${subjActive?' active':''}" data-cdd="subject"><button type="button" class="cddbtn" data-action="dd-toggle" data-dd="subject" aria-haspopup="listbox" aria-expanded="false"><span class="cddval">${esc(subjName)}</span>${ic('down')}</button><div class="cddmenu" role="listbox" hidden>${subjOpts}</div></div>
+    <div class="cdd${subjActive?' active':''}" data-cdd="subject"><button type="button" class="cddbtn" data-action="dd-toggle" data-dd="subject" aria-haspopup="listbox" aria-expanded="false" title="${esc(subjName)}"><span class="cddval">${esc(subjName)}</span>${ic('down')}</button><div class="cddmenu" role="listbox" hidden>${subjOpts}</div></div>
     <div class="cdd${typeActive?' active':''}" data-cdd="type"><button type="button" class="cddbtn" data-action="dd-toggle" data-dd="type" aria-haspopup="listbox" aria-expanded="false"><span class="cddval">${esc(typeName)}</span>${ic('down')}</button><div class="cddmenu" role="listbox" hidden>${typeOpts}</div></div>
   </div>
   <div class="ovcount" id="ovcount">Найдено: ${f.list.length}</div>
@@ -731,6 +736,10 @@ function updateSearchClear(){
   if(!inp||!btn)return;
   btn.hidden=!inp.value;
 }
+function measureOvbar(){
+  const bar=$('#ovbar');const sp=$('#ovbarSpace');
+  if(bar&&sp&&bar.classList.contains('fixed'))sp.style.height=(bar.offsetHeight+12)+'px';
+}
 function bindOverview(){
   const inp=$('#ovsearch');if(!inp)return;
   const redraw=debounce(()=>{
@@ -741,10 +750,7 @@ function bindOverview(){
   },160);
   inp.addEventListener('input',()=>{updateSearchClear();redraw();});
   updateSearchClear();
-  const bar=$('#ovbar');const sp=$('#ovbarSpace');
-  if(bar&&sp&&bar.classList.contains('fixed')){
-    requestAnimationFrame(()=>{sp.style.height=(bar.offsetHeight+12)+'px';});
-  }
+  requestAnimationFrame(measureOvbar);
   observeSentinel();
 }
 function closeDDs(){
@@ -839,7 +845,7 @@ function vData(){
   return `<h1 class="vt">Данные</h1>
   <div class="sect" style="margin-top:0"><h2>Импорт</h2><div class="panel">
     <div class="drow">${ic('upload')}<div class="grow"><div class="dt">Загрузить JSON-файлы</div><div class="dd">Можно выбрать несколько файлов сразу — предметы объединятся. Формат: {"subjects":[…]} · вопросы всех 5 типов</div></div><button class="btn sm soft" data-action="import-file">Выбрать файлы</button></div>
-    <div class="drow" style="display:block"><div class="dt" style="margin-bottom:6px">…или вставьте JSON текстом</div><textarea class="pastearea" id="pasteJson" placeholder='{"subjects":[{"id":"pdd","name":"ПДД","questions":[…]}]}' spellcheck="false"></textarea><div style="margin-top:8px"><button class="btn sm soft" data-action="import-paste">Проверить и импортировать</button></div></div>
+    <div class="drow" style="display:block"><div class="dt" style="margin-bottom:6px">…или вставьте JSON текстом</div><textarea class="pastearea" id="pasteJson" placeholder='{"subjects":[{"id":"math","name":"Математика","questions":[…]}]}' spellcheck="false"></textarea><div style="margin-top:8px"><button class="btn sm soft" data-action="import-paste">Проверить и импортировать</button></div></div>
   </div></div>
   <div class="sect"><h2>Экспорт и проверка</h2><div class="panel">
     <div class="drow">${ic('download')}<div class="grow"><div class="dt">Скачать все предметы</div><div class="dd">${data.subjects.length} ${plural(data.subjects.length,'предмет','предмета','предметов')} · ${totalQuestions()} ${plural(totalQuestions(),'вопрос','вопроса','вопросов')}</div></div><button class="btn sm soft" data-action="export" ${totalQuestions()?'':'disabled'}>Скачать</button></div>
@@ -849,7 +855,7 @@ function vData(){
     ${data.subjects.map(s=>`<div class="drow"><div class="grow"><div class="dt">${esc(s.name)}</div><div class="dd">${s.questions.length} ${plural(s.questions.length,'вопрос','вопроса','вопросов')} · id ${esc(s.id)}</div></div><button class="btn sm ghost" data-action="add-question" data-sid="${esc(s.id)}">${ic('plus')} Вопрос</button><button class="iconbtn" data-action="rename-subject" data-sid="${esc(s.id)}" title="Переименовать">${ic('pencil')}</button><button class="iconbtn" style="color:var(--bad)" data-action="del-subject" data-sid="${esc(s.id)}" title="Удалить предмет">${ic('trash')}</button></div>`).join('')}
     <div class="drow"><button class="btn sm ghost" data-action="add-subject">${ic('plus')} Добавить предмет</button></div>
   </div></div>
-  <div class="sect"><h2>Настройки</h2><div class="panel">
+  <div class="sect" id="settingsSect"><h2>Настройки</h2><div class="panel">
     <div class="drow"><div class="grow"><div class="dt">Тема оформления</div></div><select data-change="theme-select" style="height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px"><option value="auto" ${settings.theme==='auto'?'selected':''}>Как в системе</option><option value="light" ${settings.theme==='light'?'selected':''}>Светлая</option><option value="dark" ${settings.theme==='dark'?'selected':''}>Тёмная</option></select></div>
     <div class="drow"><div class="grow"><div class="dt">Перемешивать варианты ответов</div><div class="dd">В тестах с одним или несколькими ответами</div></div><label class="check"><input type="checkbox" data-change="shuffle-toggle" ${settings.shuffleOptions?'checked':''}></label></div>
     <div class="drow"><div class="grow"><div class="dt">Таймер в тестах</div><div class="dd">1 минута на вопрос, как в старом приложении</div></div><label class="check"><input type="checkbox" data-change="timer-toggle" ${settings.timerOn?'checked':''}></label></div>
@@ -1039,7 +1045,7 @@ function vTest(){
   if(!session)return vHome();
   return `<div class="ttop">
     <button class="iconbtn" data-action="exit-test" title="Выйти (прогресс сохранится)">${ic('left')}</button>
-    <div class="ttl">${esc(session.title)}</div>
+    <div class="ttl" title="${esc(session.title)}">${esc(session.title)}</div>
     ${session.deadline?`<div class="timer" id="timer">--:--</div>`:''}
     <button class="btn sm ghost" data-action="finish-request">Завершить</button>
   </div>
@@ -1497,6 +1503,7 @@ function matchMap(){
 const handlers={
   'nav':el=>{const v=el.dataset.view;if(v==='overview'){ui.ov.subject='all';ui.ov.type='all';ui.ov.search='';}go(v);},
   'theme-cycle':()=>{settings.theme=settings.theme==='auto'?'light':settings.theme==='light'?'dark':'auto';saveSettings();applyTheme();if(ui.view==='data')render();},
+  'open-settings':()=>{go('data');requestAnimationFrame(()=>{const s=$('#settingsSect');if(!s)return;if(typeof s.scrollIntoView==='function')s.scrollIntoView({block:'start'});else window.scrollTo(0,s.offsetTop);});},
   'set-accent':el=>{settings.accent=el.dataset.id;saveSettings();applyTheme();if(ui.view==='data')render();},
   'set-search-pos':el=>{settings.searchPos=['auto','top','bottom'].includes(el.dataset.pos)?el.dataset.pos:'auto';saveSettings();if(ui.view==='data')render();},
   'clear-search':()=>{
@@ -1518,8 +1525,8 @@ const handlers={
   'retry-test':()=>{const r=ui.lastResult;if(r)startTest(r.mode,r.arg);},
   'open-subject-overview':el=>{ui.ov.subject=el.dataset.id;ui.ov.type='all';ui.ov.search='';go('overview');},
   'load-demo':loadDemo,
-  'ov-open':el=>{ui.ov.idx=Number(el.dataset.i);go('overview-detail');},
-  'ov-back':()=>go('overview'),
+  'ov-open':el=>{ui.ov.scrollY=window.scrollY||0;ui.ov.idx=Number(el.dataset.i);go('overview-detail');},
+  'ov-back':()=>{go('overview');requestAnimationFrame(()=>window.scrollTo(0,ui.ov.scrollY||0));},
   'ov-prev':()=>{if(ui.ov.idx>0){ui.ov.idx--;render();window.scrollTo(0,0);}},
   'ov-next':()=>{if(ui.ov.idx<ui.ov.list.length-1){ui.ov.idx++;render();window.scrollTo(0,0);}},
   'edit-question':el=>openEditor(el.dataset.sid,el.dataset.qid,ui.view),
@@ -1830,6 +1837,8 @@ window.addEventListener('scroll',()=>{
 },{passive:true});
 applyTheme();
 applyNavSettings();
+window.addEventListener('resize',measureOvbar,{passive:true});
+window.addEventListener('orientationchange',()=>setTimeout(measureOvbar,120));
 render();
 })();
 </script>
