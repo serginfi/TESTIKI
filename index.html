@@ -173,7 +173,11 @@ html[data-theme="dark"] .tabbar .bdg{color:#16090b}
 /* overview */
 .ovtools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .search{flex:1 1 200px;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
-.search input{flex:1;border:0;background:none;outline:none;min-width:0}
+.search{position:relative}
+.search input{flex:1;border:0;background:none;outline:none;min-width:0;padding-right:30px}
+.searchclear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.searchclear:hover{background:var(--surface2);color:var(--ink)}
+.searchclear[hidden]{display:none}
 
 /* поиск и фильтры: закрепление сверху/снизу и плавающая панель */
 .ovtools.fixed{position:fixed;left:0;right:0;top:auto;bottom:auto;z-index:44;margin:0;background:var(--surface);padding:8px 14px;border:0;border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.07)}
@@ -285,8 +289,12 @@ body.seq-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .qmap button{height:40px;border-radius:var(--r-sm);border:1px solid var(--line);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
 .qmap button.done{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
 .qmap button.cur{border:2px solid var(--brand);color:var(--ink)}
-.tnav{display:flex;gap:8px;margin-top:14px}
-.tnav .btn{flex:1}
+.tnav{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--nav-pad) + 10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;display:flex;gap:6px;padding:5px 6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.22);max-width:calc(100vw - 24px)}
+.tnav .btn{flex:none;min-height:44px;padding:8px 16px;border-radius:999px}
+.tnav-space{height:48px}
+@media(min-width:820px){
+  .tnav{left:auto;right:24px;bottom:24px;transform:none}
+}
 .qbox{min-height:200px}
 .confirmrow{margin-top:12px}
 
@@ -620,7 +628,7 @@ function renderNav(){
   $('#tabbar').innerHTML=NAV.map(n=>`<button data-action="nav" data-view="${n.id}" class="${sec===n.id?'on':''}" aria-label="${n.label}">${ic(n.icon)}<span>${n.label}</span>${n.id==='mistakes'&&mistakes.length?`<span class="bdg">${mistakes.length>99?'99+':mistakes.length}</span>`:''}</button>`).join('');
   $('#topnav').innerHTML=NAV.map(n=>`<button data-action="nav" data-view="${n.id}" class="${sec===n.id?'on':''}">${n.label}${n.id==='mistakes'&&mistakes.length?' ('+mistakes.length+')':''}</button>`).join('');
 }
-function go(view){ui.view=view;render();window.scrollTo(0,0);}
+function go(view){ui.view=view;if(view==='test')document.documentElement.classList.remove('nav-hidden');render();window.scrollTo(0,0);}
 function stopTimer(){if(ui.timerId){clearInterval(ui.timerId);ui.timerId=null;}}
 function render(){
   stopTimer();
@@ -654,7 +662,7 @@ function vHome(){
     <div class="controls">
       <label class="small muted">Вопросов
         <select data-change="random-count" style="margin-left:6px">
-          ${[10,20,30,50].map(n=>`<option value="${n}" ${String(settings.randomCount)===String(n)?'selected':''}>${n}</option>`).join('')}
+          ${[10,20,30,40,50].map(n=>`<option value="${n}" ${String(settings.randomCount)===String(n)?'selected':''}>${n}</option>`).join('')}
           <option value="all" ${settings.randomCount==='all'?'selected':''}>Все</option>
         </select></label>
       <label class="check"><input type="checkbox" data-change="timer-toggle" ${settings.timerOn?'checked':''}> Таймер (1 мин/вопрос)</label>
@@ -691,6 +699,11 @@ function ovCompute(){
 function ovRowHTML(it,i){
   return `<button class="ovrow" data-action="ov-open" data-i="${i}"><div class="qtext">${esc(it.q.text)}</div><div class="qmeta"><span class="tag">${TYPE_SHORT[it.q.type]}</span><span class="subj">${esc(it.s.name)}</span><span>№${it.q.id}</span></div></button>`;
 }
+function ovBodyHTML(f){
+  return f.list.length
+    ? `<div class="ovlist" id="ovlist">${f.list.slice(0,f.shown).map(ovRowHTML).join('')}</div><div id="ovsentinel" style="height:1px"></div>`
+    : `<div class="panel empty" id="ovEmpty">${ic('search')}<h3>Ничего не найдено</h3><p>${totalQuestions()?'Попробуйте изменить запрос или фильтры.':'Сначала импортируйте вопросы во вкладке «Данные».'}</p></div>`;
+}
 function vOverview(){
   const f=ui.ov;ovCompute();f.shown=60;
   const pos=['top','bottom'].includes(settings.searchPos)?settings.searchPos:'auto';
@@ -705,27 +718,29 @@ function vOverview(){
   const typeOpts=`<button type="button" role="option" class="cddopt ${f.type==='all'?'on':''}" data-action="dd-pick" data-dd="type" data-val="all" aria-selected="${f.type==='all'}">Все типы</button>${Object.keys(TYPES).map(t=>`<button type="button" role="option" class="cddopt ${f.type===t?'on':''}" data-action="dd-pick" data-dd="type" data-val="${t}" aria-selected="${f.type===t}">${TYPES[t]}</button>`).join('')}`;
   return `${pos==='top'?spacer:''}<h1 class="vt">Обзор вопросов</h1>
   <div class="${barCls}" id="ovbar">
-    <div class="search">${ic('search')}<input id="ovsearch" placeholder="Поиск по тексту вопроса" value="${esc(f.search)}" autocomplete="off"></div>
+    <div class="search">${ic('search')}<input id="ovsearch" placeholder="Поиск по тексту вопроса" value="${esc(f.search)}" autocomplete="off"><button type="button" class="searchclear" id="ovsearchClear" data-action="clear-search" aria-label="Очистить поиск" ${f.search?'':'hidden'}>${ic('x')}</button></div>
     <div class="cdd${subjActive?' active':''}" data-cdd="subject"><button type="button" class="cddbtn" data-action="dd-toggle" data-dd="subject" aria-haspopup="listbox" aria-expanded="false"><span class="cddval">${esc(subjName)}</span>${ic('down')}</button><div class="cddmenu" role="listbox" hidden>${subjOpts}</div></div>
     <div class="cdd${typeActive?' active':''}" data-cdd="type"><button type="button" class="cddbtn" data-action="dd-toggle" data-dd="type" aria-haspopup="listbox" aria-expanded="false"><span class="cddval">${esc(typeName)}</span>${ic('down')}</button><div class="cddmenu" role="listbox" hidden>${typeOpts}</div></div>
   </div>
   <div class="ovcount" id="ovcount">Найдено: ${f.list.length}</div>
-  ${f.list.length?`<div class="ovlist" id="ovlist">${f.list.slice(0,f.shown).map(ovRowHTML).join('')}</div><div id="ovsentinel" style="height:1px"></div>`:`<div class="panel empty">${ic('search')}<h3>Ничего не найдено</h3><p>${totalQuestions()?'Попробуйте изменить запрос или фильтры.':'Сначала импортируйте вопросы во вкладке «Данные».'}</p></div>`}
+  <div id="ovbody">${ovBodyHTML(f)}</div>
   ${pos==='bottom'?spacer:''}`;
+}
+function updateSearchClear(){
+  const inp=$('#ovsearch');const btn=$('#ovsearchClear');
+  if(!inp||!btn)return;
+  btn.hidden=!inp.value;
 }
 function bindOverview(){
   const inp=$('#ovsearch');if(!inp)return;
   const redraw=debounce(()=>{
     ui.ov.search=inp.value;ui.ov.shown=60;ovCompute();
-    const list=$('#ovlist');const cnt=$('#ovcount');
-    if(cnt)cnt.textContent='Найдено: '+ui.ov.list.length;
-    const wrap=$('#view');
-    if(!ui.ov.list.length){render();return;}
-    if(!list){render();return;}
-    list.innerHTML=ui.ov.list.slice(0,ui.ov.shown).map(ovRowHTML).join('');
+    const cnt=$('#ovcount');if(cnt)cnt.textContent='Найдено: '+ui.ov.list.length;
+    const body=$('#ovbody');if(body)body.innerHTML=ovBodyHTML(ui.ov);
     observeSentinel();
   },160);
-  inp.addEventListener('input',redraw);
+  inp.addEventListener('input',()=>{updateSearchClear();redraw();});
+  updateSearchClear();
   const bar=$('#ovbar');const sp=$('#ovbarSpace');
   if(bar&&sp&&bar.classList.contains('fixed')){
     requestAnimationFrame(()=>{sp.style.height=(bar.offsetHeight+12)+'px';});
@@ -751,9 +766,9 @@ function toggleDD(name){
   }
 }
 function observeSentinel(){
+  if(ui.observer){ui.observer.disconnect();ui.observer=null;}
   const sen=$('#ovsentinel');if(!sen)return;
   if(typeof IntersectionObserver==='undefined')return;
-  if(ui.observer)ui.observer.disconnect();
   ui.observer=new IntersectionObserver(en=>{
     if(!en[0].isIntersecting)return;
     const f=ui.ov;if(f.shown>=f.list.length)return;
@@ -1032,7 +1047,7 @@ function vTest(){
   <div class="tmeta"><span class="grow" id="tmeta"></span><button class="btn sm ghost" data-action="map-toggle">${ic('grid')} Сетка</button></div>
   <div id="qmapwrap"></div>
   <div class="qbox" id="qbox"></div>
-  <div class="tnav"><button class="btn ghost" data-action="nav-prev" id="btnPrev">${ic('left')} Назад</button><button class="btn soft" data-action="nav-next" id="btnNext">Далее ${ic('right')}</button></div>`;
+  <div class="tnav"><button class="btn ghost" data-action="nav-prev" id="btnPrev">${ic('left')} Назад</button><button class="btn soft" data-action="nav-next" id="btnNext">Далее ${ic('right')}</button></div><div class="tnav-space"></div>`;
 }
 function bindTest(){
   if(!session)return;
@@ -1200,7 +1215,7 @@ function setAnswer(val,advance){
   saveSession();
   if(advance){
     if(session.idx<session.total-1){session.idx++;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}
-    else{ui.mapOpen=true;renderQuestion();toast('Это последний вопрос. Нажмите «Завершить тест».');}
+    else{ui.mapOpen=true;renderQuestion();window.scrollTo(0,0);toast('Это последний вопрос. Нажмите «Завершить тест».');}
   }else renderQuestion();
 }
 function isCorrect(q,ans){
@@ -1470,7 +1485,7 @@ function loadDemo(){
 function advance(){
   if(!session)return;
   if(session.idx<session.total-1){session.idx++;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}
-  else{ui.mapOpen=true;renderQuestion();toast('Это последний вопрос. Нажмите «Завершить тест».');}
+  else{ui.mapOpen=true;renderQuestion();window.scrollTo(0,0);toast('Это последний вопрос. Нажмите «Завершить тест».');}
 }
 function matchMap(){
   const it=session.items[session.idx];const L=it.q.optionsLeft.length;
@@ -1484,6 +1499,15 @@ const handlers={
   'theme-cycle':()=>{settings.theme=settings.theme==='auto'?'light':settings.theme==='light'?'dark':'auto';saveSettings();applyTheme();if(ui.view==='data')render();},
   'set-accent':el=>{settings.accent=el.dataset.id;saveSettings();applyTheme();if(ui.view==='data')render();},
   'set-search-pos':el=>{settings.searchPos=['auto','top','bottom'].includes(el.dataset.pos)?el.dataset.pos:'auto';saveSettings();if(ui.view==='data')render();},
+  'clear-search':()=>{
+    const inp=$('#ovsearch');if(!inp)return;
+    inp.value='';ui.ov.search='';ui.ov.shown=60;ovCompute();
+    const cnt=$('#ovcount');if(cnt)cnt.textContent='Найдено: '+ui.ov.list.length;
+    const body=$('#ovbody');if(body)body.innerHTML=ovBodyHTML(ui.ov);
+    updateSearchClear();
+    observeSentinel();
+    inp.focus();
+  },
   'dd-toggle':el=>toggleDD(el.dataset.dd),
   'dd-pick':el=>{const dd=el.dataset.dd,val=el.dataset.val;if(dd==='subject')ui.ov.subject=val;else ui.ov.type=val;closeDDs();render();},
   'resume-session':()=>{if(session)go('test');},
@@ -1596,10 +1620,10 @@ const handlers={
     const ok=await confirmDlg('Завершить тест?',blank?'Без ответа: '+blank+' из '+session.total+'. Они будут засчитаны как ошибки.':'Все вопросы отвечены. Показать результат?','Завершить');
     if(ok)finishTest(false);
   },
-  'map-toggle':()=>{ui.mapOpen=!ui.mapOpen;renderQuestion();},
+  'map-toggle':()=>{ui.mapOpen=!ui.mapOpen;renderQuestion();window.scrollTo(0,0);},
   'map-jump':el=>{session.idx=Number(el.dataset.k);ui.seqOrder=null;ui.matchSel=null;ui.mapOpen=false;saveSession();renderQuestion();window.scrollTo(0,0);},
   'nav-prev':()=>{if(session&&session.idx>0){session.idx--;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}},
-  'nav-next':()=>{if(!session)return;if(session.idx<session.total-1){session.idx++;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}else{ui.mapOpen=true;renderQuestion();}},
+  'nav-next':()=>{if(!session)return;if(session.idx<session.total-1){session.idx++;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}else{ui.mapOpen=true;renderQuestion();window.scrollTo(0,0);}},
   'opt-single':el=>{
     if(!session)return;
     const it=session.items[session.idx];
@@ -1728,6 +1752,26 @@ document.addEventListener('keydown',e=>{
   if($('#modal').open)return;
   const tag=(e.target.tagName||'').toLowerCase();
   if(tag==='input'||tag==='textarea'||tag==='select')return;
+  if(ui.view==='overview'){
+    if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      e.preventDefault();closeDDs();
+      const inp=$('#ovsearch');if(inp){inp.focus();inp.select();}
+      return;
+    }
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1&&e.key!==' '){
+      const inp=$('#ovsearch');
+      if(inp){
+        e.preventDefault();closeDDs();
+        inp.focus();
+        const pos=inp.value.length;
+        try{inp.setRangeText(e.key,pos,pos,'end');}catch(_){inp.value+=e.key;}
+        updateSearchClear();
+        inp.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      return;
+    }
+    return;
+  }
   if(ui.view==='test'&&session){
     if(e.key==='ArrowLeft'){e.preventDefault();handlers['nav-prev']();}
     else if(e.key==='ArrowRight'){e.preventDefault();handlers['nav-next']();}
@@ -1778,6 +1822,7 @@ let navLastY=0;
 window.addEventListener('scroll',()=>{
   const y=window.scrollY||window.pageYOffset||0;
   const delta=y-navLastY;navLastY=y;
+  if(ui.view==='test'){document.documentElement.classList.remove('nav-hidden');return;}
   if(settings.navPinned){document.documentElement.classList.remove('nav-hidden');return;}
   if(y<10){document.documentElement.classList.remove('nav-hidden');return;}
   if(delta>6)document.documentElement.classList.add('nav-hidden');
