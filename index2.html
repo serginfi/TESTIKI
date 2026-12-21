@@ -1,0 +1,1483 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Тренажёр для подготовки к аккредитации: тесты по предметам, случайный экзамен, обзор вопросов, работа над ошибками. Работает офлайн, данные хранятся на устройстве.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="metaTheme" content="#f2f3f5">
+<title>Аккредитация — тренажёр</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cd7'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='19' font-weight='700' fill='%23fff' text-anchor='middle'%3EП%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AK-600">
+<style>
+:root{
+  --bg:#f2f3f5; --surface:#ffffff; --surface2:#f6f7f9;
+  --ink:#191d24; --muted:#657084; --line:#dde1e7; --line2:#eceef2;
+  --brand:#0b5cd7; --brand-ink:#ffffff; --brand-soft:#e7effc; --brand-line:#b9d0f4;
+  --ok:#177a43; --ok-soft:#e4f3ea; --ok-line:#bfe0cd;
+  --bad:#c22f2f; --bad-soft:#fbe9e9; --bad-line:#eec6c6;
+  --warn:#8f6410; --warn-soft:#fdf3dd; --warn-line:#ecd9a8;
+  --r:10px; --r-sm:8px;
+  --nav-h:60px; --head-h:56px;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#111318; --surface:#191c22; --surface2:#20242c;
+  --ink:#e7eaf0; --muted:#98a0af; --line:#2c313b; --line2:#252a33;
+  --brand:#5b93f5; --brand-ink:#0c1424; --brand-soft:#1c2942; --brand-line:#31456e;
+  --ok:#54c186; --ok-soft:#16301f; --ok-line:#265c3c;
+  --bad:#ef7373; --bad-soft:#391d1d; --bad-line:#6b3030;
+  --warn:#d9a441; --warn-soft:#32270f; --warn-line:#5c4a1e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font:15.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);
+  min-height:100dvh;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+a{color:var(--brand)}
+svg.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+::placeholder{color:var(--muted);opacity:.8}
+
+/* header */
+.head{position:sticky;top:0;z-index:40;height:var(--head-h);background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;padding-top:env(safe-area-inset-top)}
+.head .mark{width:30px;height:30px;border-radius:7px;background:var(--brand);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex:none}
+.head .name{font-weight:650;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+.head .spacer{flex:1}
+.topnav{display:none;gap:2px}
+.topnav button{padding:8px 12px;border-radius:var(--r-sm);font-size:14.5px;color:var(--muted);font-weight:550}
+.topnav button.on{color:var(--ink);background:var(--surface2)}
+.iconbtn{width:40px;height:40px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.iconbtn:hover{background:var(--surface2);color:var(--ink)}
+
+/* layout */
+.wrap{max-width:780px;margin:0 auto;padding:16px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
+
+/* bottom tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
+@media(min-width:820px){
+  .wrap{padding-bottom:40px}
+  .topnav{display:flex}
+  .tabbar{display:none}
+}
+.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:550;color:var(--muted);position:relative}
+.tabbar button.on{color:var(--brand)}
+.tabbar .bdg{position:absolute;top:6px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+html[data-theme="dark"] .tabbar .bdg{color:#16090b}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--r);background:var(--brand);color:var(--brand-ink);font-weight:600;font-size:15px;border:1px solid transparent}
+.btn:hover{background:color-mix(in srgb,var(--brand) 88%,var(--ink))}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.soft{background:var(--brand-soft);color:var(--brand);border-color:var(--brand-line)}
+.btn.soft:hover{background:color-mix(in srgb,var(--brand-soft) 80%,var(--brand))}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--surface2)}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.dghost{background:transparent;color:var(--bad);border-color:var(--bad-line)}
+.btn.dghost:hover{background:var(--bad-soft)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:var(--r-sm)}
+.btn.wide{width:100%}
+.linkbtn{color:var(--brand);font-weight:550;font-size:14px;padding:6px 4px;border-radius:6px}
+.linkbtn:hover{text-decoration:underline}
+
+/* generic surfaces */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.sect{margin-top:22px}
+.sect>h2{font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 2px 8px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.rowline{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+
+/* stats */
+.stats{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats .cell{flex:1;padding:12px 14px;border-left:1px solid var(--line2)}
+.stats .cell:first-child{border-left:0}
+.stats .num{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.stats .lbl{font-size:12.5px;color:var(--muted)}
+.stats button.cell{text-align:left}
+.stats button.cell:hover{background:var(--surface2)}
+
+/* random exam */
+.exam{padding:16px}
+.exam h3{font-size:17px;font-weight:650}
+.exam p{color:var(--muted);font-size:14px;margin:2px 0 12px}
+.exam .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.exam select{height:36px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);padding:0 8px}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;user-select:none}
+.check input{width:18px;height:18px;accent-color:var(--brand)}
+
+/* subject list */
+.slist .srow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line2)}
+.slist .srow:first-child{border-top:0}
+.srow .sname{font-weight:600;font-size:15px}
+.srow .scount{font-size:13px;color:var(--muted)}
+.srow .main{flex:1;min-width:0;text-align:left;padding:2px 0;border-radius:6px}
+.srow .main:hover .sname{color:var(--brand)}
+
+/* banners */
+.banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--warn-line);background:var(--warn-soft);margin-top:12px}
+.banner.blue{border-color:var(--brand-line);background:var(--brand-soft)}
+.banner .grow{font-size:14px}
+.banner b{font-weight:650}
+
+/* tags */
+.tag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--surface2);border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.tag.bad{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
+.tag.brand{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
+
+/* overview */
+.ovtools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.search{flex:1 1 200px;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.search input{flex:1;border:0;background:none;outline:none;min-width:0}
+.ovtools select{height:42px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:0 8px;max-width:46%}
+.ovcount{font-size:13px;color:var(--muted);margin:0 2px 8px}
+.ovlist{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ovrow{display:block;width:100%;text-align:left;padding:11px 14px;border-top:1px solid var(--line2);content-visibility:auto;contain-intrinsic-size:auto 76px}
+.ovrow:first-child{border-top:0}
+.ovrow:hover{background:var(--surface2)}
+.ovrow .qtext{font-size:14.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ovrow .qmeta{display:flex;gap:8px;align-items:center;margin-top:5px;font-size:12px;color:var(--muted)}
+.ovrow .qmeta .subj{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* question detail / review */
+.qhead{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.qtext{font-size:17px;line-height:1.5;font-weight:600;margin:8px 0 14px;white-space:pre-wrap}
+.qimg{border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;max-height:300px;object-fit:contain;background:var(--surface2)}
+.opt{display:flex;width:100%;align-items:flex-start;gap:10px;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:8px;font-size:15px;line-height:1.4;transition:border-color .12s,background .12s}
+.opt:hover{border-color:var(--muted)}
+.opt .key{flex:none;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.sel .key{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.opt.correct{border-color:var(--ok-line);background:var(--ok-soft)}
+.opt.correct .key{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad-line);background:var(--bad-soft)}
+.opt.wrong .key{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt .st{margin-left:auto;flex:none;margin-top:3px}
+.opt .st svg.ic{width:18px;height:18px}
+.opt[disabled]{cursor:default}
+.opt[disabled]:hover{border-color:var(--line)}
+.opt.correct[disabled]:hover{border-color:var(--ok-line)}
+.opt.wrong[disabled]:hover{border-color:var(--bad-line)}
+
+/* matching */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.mopt{position:relative;text-align:left;padding:10px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:13.5px;line-height:1.35;min-height:48px}
+.mopt:hover{border-color:var(--muted)}
+.mopt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.mopt.linked{border-color:var(--brand-line)}
+.mopt .n{position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:10px;background:var(--brand);color:var(--brand-ink);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.mpairs{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:var(--muted)}
+.mreview{display:flex;flex-direction:column;gap:8px}
+.mpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.mpair>div{padding:9px 11px;border:1px solid var(--ok-line);background:var(--ok-soft);border-radius:var(--r-sm)}
+.mpair.bad>div{border-color:var(--bad-line);background:var(--bad-soft)}
+
+/* sequence */
+.seq{display:flex;flex-direction:column;gap:8px}
+.seqrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.seqrow .n{flex:none;width:26px;height:26px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.seqrow .t{flex:1;font-size:14.5px;line-height:1.35}
+.seqrow .mv{display:flex;gap:4px}
+.seqrow .mv button{width:36px;height:36px;border-radius:var(--r-sm);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.seqrow .mv button:hover{background:var(--surface2);color:var(--ink)}
+.seqrow .mv button:disabled{opacity:.3}
+.seqrow.ok{border-color:var(--ok-line);background:var(--ok-soft)}
+.seqrow.bad{border-color:var(--bad-line);background:var(--bad-soft)}
+
+/* written */
+.winput{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);outline:none}
+.winput:focus{border-color:var(--brand)}
+.whint{font-size:13px;color:var(--muted);margin-top:6px}
+.wreview{padding:10px 12px;border:1px solid var(--ok-line);background:var(--ok-soft);border-radius:var(--r);font-size:15px}
+
+/* test runner */
+.ttop{position:sticky;top:var(--head-h);z-index:30;background:var(--bg);padding:10px 0 8px;display:flex;align-items:center;gap:10px}
+.ttop .ttl{flex:1;min-width:0;font-weight:650;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;padding:4px 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface)}
+.timer.low{color:var(--bad);border-color:var(--bad-line);background:var(--bad-soft)}
+.tprog{height:4px;border-radius:2px;background:var(--line2);overflow:hidden;margin-bottom:10px}
+.tprog>div{height:100%;background:var(--brand);transition:width .2s}
+.tmeta{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13.5px;color:var(--muted)}
+.tmeta .grow{font-variant-numeric:tabular-nums}
+.qmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:12px}
+.qmap button{height:40px;border-radius:var(--r-sm);border:1px solid var(--line);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.qmap button.done{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
+.qmap button.cur{border:2px solid var(--brand);color:var(--ink)}
+.tnav{display:flex;gap:8px;margin-top:14px}
+.tnav .btn{flex:1}
+.qbox{min-height:200px}
+.confirmrow{margin-top:12px}
+
+/* result */
+.res-hero{padding:20px 16px;text-align:left}
+.res-pct{font-size:46px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.res-pct.ok{color:var(--ok)}
+.res-pct.bad{color:var(--bad)}
+.res-verdict{font-size:15px;font-weight:600;margin-top:2px}
+.res-stats{display:flex;border-top:1px solid var(--line2);margin-top:14px;padding-top:12px;gap:0}
+.res-stats .cell{flex:1;border-left:1px solid var(--line2);padding-left:12px}
+.res-stats .cell:first-child{border-left:0;padding-left:0}
+.res-stats .num{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.res-stats .lbl{font-size:12.5px;color:var(--muted)}
+.wrongitem{padding:12px 14px;border-top:1px solid var(--line2)}
+.wrongitem:first-child{border-top:0}
+.wrongitem .qt{font-size:14.5px;font-weight:600;line-height:1.4;margin-bottom:8px}
+.ansline{font-size:13.5px;line-height:1.45;padding:6px 10px;border-radius:var(--r-sm);margin-top:6px}
+.ansline.bad{background:var(--bad-soft);color:var(--bad)}
+.ansline.ok{background:var(--ok-soft);color:var(--ok)}
+.ansline.mut{background:var(--surface2);color:var(--muted)}
+
+/* editor & forms */
+.field{margin-bottom:14px}
+.field>label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.tinput,.tarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);outline:none;font-size:15px}
+.tinput:focus,.tarea:focus{border-color:var(--brand)}
+.tarea{min-height:84px;resize:vertical;line-height:1.45}
+.edopt{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.edopt input[type=radio],.edopt input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--brand)}
+.edopt .tinput{flex:1}
+.edopt .iconbtn{width:36px;height:36px;color:var(--bad)}
+.edmap{display:grid;grid-template-columns:1fr 140px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.edmap select{height:42px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:0 6px;font-size:13.5px}
+.edright{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.savebar{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+
+/* data tab */
+.drow{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--line2)}
+.drow:first-child{border-top:0}
+.drow .dt{font-weight:600;font-size:15px}
+.drow .dd{font-size:13px;color:var(--muted)}
+.storagebar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;margin-top:8px}
+.storagebar>div{height:100%;background:var(--brand)}
+.pastearea{width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.4;resize:vertical;outline:none}
+.pastearea:focus{border-color:var(--brand)}
+
+/* empty state */
+.empty{padding:28px 18px;text-align:left}
+.empty svg.ic{width:34px;height:34px;color:var(--muted);margin-bottom:10px}
+.empty h3{font-size:17px;font-weight:650;margin-bottom:4px}
+.empty p{color:var(--muted);font-size:14px;margin-bottom:14px;max-width:46ch}
+.empty .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+
+/* modal */
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(92vw,480px);max-height:85dvh}
+dialog::backdrop{background:rgba(10,12,16,.45)}
+.mhead{padding:16px 18px 0;font-size:17px;font-weight:650}
+.mbody{padding:10px 18px 4px;font-size:14.5px;line-height:1.5;overflow:auto;max-height:55dvh}
+.mbody .tinput{margin-top:8px}
+.mactions{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px 16px;flex-wrap:wrap}
+.issuelist{margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.issue{font-size:13px;line-height:1.4;padding:7px 10px;border-radius:var(--r-sm)}
+.issue.fixed{background:var(--ok-soft);color:var(--ok)}
+.issue.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* toast */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r);font-size:14px;font-weight:550;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .18s}
+#toast.show{opacity:1}
+@media(min-width:820px){#toast{bottom:24px}}
+
+.backrow{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.backrow .linkbtn{display:inline-flex;align-items:center;gap:4px}
+/* листание вопросов в обзоре: мобильный — пилюля снизу по центру, десктоп — стрелки сверху */
+.ovtopnav{display:contents}
+.ovtopnav .iconbtn:disabled{opacity:.35}
+.ovpager{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 10px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 8px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.ovpbtn{width:48px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--brand);background:var(--brand-soft)}
+.ovpbtn:not(:disabled):hover{background:var(--brand-line)}
+.ovpbtn:disabled{opacity:.35}
+.ovpbtn .ic{width:20px;height:20px}
+.ovpcount{min-width:64px;text-align:center;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ovpager-space{height:66px}
+@media(max-width:819.98px){.ovtopnav{display:none}}
+@media(min-width:820px){.ovpager,.ovpager-space{display:none}}
+h1.vt{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}
+.divider{height:1px;background:var(--line2);margin:14px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-xcirc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5V12c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8V5.5"/><path d="M4 12v6.5c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8V12"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 14.5 7-7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9.5 7 7 7-7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13.5h9l1-13.5"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L20.5 7.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 6.5 3 3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3.5c5.5 0 8 12 13.5 12"/><path d="M3 18h3.5c2.2 0 3.8-1.9 5.2-4M13.3 8.2C14.7 6.9 16.3 6 18 6h2"/><path d="m17.5 3.5 3 2.5-3 2.5M17.5 15.5l3 2.5-3 2.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 7.5l5-5 5 5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19Z"/><path d="M12 9.5v4.5M12 17.2v.01"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4c4-2.5 8 2.5 14 0v9c-6 2.5-10-2.5-14 0"/></symbol>
+</svg>
+
+<header class="head">
+  <div class="mark" aria-hidden="true">П</div>
+  <div class="name">Аккредитация</div>
+  <div class="spacer"></div>
+  <nav class="topnav" id="topnav" aria-label="Разделы"></nav>
+  <button class="iconbtn" id="themeBtn" data-action="theme-cycle" title="Тема оформления" aria-label="Переключить тему"></button>
+</header>
+
+<main class="wrap" id="view" aria-live="polite"></main>
+
+<nav class="tabbar" id="tabbar" aria-label="Разделы"></nav>
+
+<dialog id="modal" aria-labelledby="mtitle"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="fileImport" accept=".json,.txt,application/json,text/plain" hidden>
+<input type="file" id="fileImage" accept="image/*" hidden>
+<noscript><div style="padding:20px">Для работы тренажёра нужен включённый JavaScript.</div></noscript>
+
+<script>
+'use strict';
+(function(){
+/* ---------- utils ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const normText=s=>String(s??'').trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};};
+const LETTERS='АБВГДЕЖЗИКЛМНОПРСТУФ';
+const TYPES={'single-answer-question':'Один ответ','multiple-answer-question':'Несколько ответов','written-answer-question':'Текстовый ответ','matching-question':'Сопоставление','sequence-question':'Последовательность'};
+const TYPE_SHORT={'single-answer-question':'Один ответ','multiple-answer-question':'Несколько','written-answer-question':'Текст','matching-question':'Пары','sequence-question':'Порядок'};
+const fmtTime=ms=>{const s=Math.max(0,Math.ceil(ms/1000));const m=Math.floor(s/60);const ss=s%60;return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss;};
+
+/* ---------- storage & state ---------- */
+const LS={data:'pdd.data',mistakes:'pdd.mistakes',settings:'pdd.settings',session:'pdd.session'};
+function lsGet(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('Не удалось сохранить: хранилище браузера переполнено');return false;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+let data=lsGet(LS.data,{subjects:[]});
+if(!data||!Array.isArray(data.subjects))data={subjects:[]};
+let mistakes=lsGet(LS.mistakes,[]);
+if(!Array.isArray(mistakes))mistakes=[];
+let settings=Object.assign({theme:'auto',shuffleOptions:true,timerOn:true,randomCount:30},lsGet(LS.settings,{}));
+let session=lsGet(LS.session,null);
+const ui={view:'home',ov:{search:'',subject:'all',type:'all',list:[],shown:60,idx:0},edit:null,lastResult:null,mapOpen:false,lock:false,timerId:null,seqOrder:null,matchSel:null,observer:null};
+const saveData=()=>lsSet(LS.data,data);
+const saveMistakes=()=>lsSet(LS.mistakes,mistakes);
+const saveSettings=()=>lsSet(LS.settings,settings);
+const saveSession=()=>{if(session)lsSet(LS.session,session);else lsDel(LS.session);};
+const totalQuestions=()=>data.subjects.reduce((n,s)=>n+s.questions.length,0);
+const subjectById=id=>data.subjects.find(s=>String(s.id)===String(id));
+const mKey=(sid,qid)=>String(sid)+'::'+qid;
+
+/* ---------- theme ---------- */
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const resolvedTheme=()=>settings.theme==='auto'?(mq.matches?'dark':'light'):settings.theme;
+function applyTheme(){
+  const t=resolvedTheme();
+  document.documentElement.dataset.theme=t;
+  $('#metaTheme').content=t==='dark'?'#111318':'#f2f3f5';
+  $('#themeBtn').innerHTML=ic(settings.theme==='auto'?'auto':settings.theme==='dark'?'moon':'sun');
+  $('#themeBtn').title='Тема: '+(settings.theme==='auto'?'как в системе':settings.theme==='dark'?'тёмная':'светлая')+' (нажмите для смены)';
+}
+mq.addEventListener('change',()=>{if(settings.theme==='auto')applyTheme();});
+
+/* ---------- toast & modal ---------- */
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+let modalResolve=null;
+function openModal(o){
+  const d=$('#modal');
+  d.innerHTML=`<div class="mhead" id="mtitle">${esc(o.title)}</div><div class="mbody">${o.body}</div><div class="mactions">${o.actions.map(a=>`<button class="btn ${a.kind===undefined?'ghost':a.kind}" data-modal="${esc(a.id)}">${esc(a.label)}</button>`).join('')}</div>`;
+  d.showModal();
+  const inp=d.querySelector('#mprompt');if(inp){inp.focus();inp.select();}
+  return new Promise(res=>{modalResolve=res;});
+}
+$('#modal').addEventListener('click',e=>{
+  const b=e.target.closest('[data-modal]');
+  if(b){const v=b.dataset.modal;const inp=$('#mprompt');const val=inp?inp.value:null;$('#modal').close();if(modalResolve){modalResolve({id:v,value:val});modalResolve=null;}}
+});
+$('#modal').addEventListener('cancel',()=>{if(modalResolve){modalResolve({id:'cancel'});modalResolve=null;}});
+const confirmDlg=(title,text,ok='Подтвердить',danger=false)=>openModal({title,body:`<p>${esc(text)}</p>`,actions:[{id:'cancel',label:'Отмена'},{id:'ok',label:ok,kind:danger?'danger':''}]}).then(r=>r.id==='ok');
+const promptDlg=(title,label,value='')=>openModal({title,body:`<label class="small muted">${esc(label)}</label><input class="tinput" id="mprompt" value="${esc(value)}">`,actions:[{id:'cancel',label:'Отмена'},{id:'ok',label:'Сохранить',kind:''}]}).then(r=>r.id==='ok'?r.value:null);
+
+/* ---------- validation / normalization ---------- */
+function normalizeQuestion(q,where,fixed,warns,usedIds){
+  if(!q||typeof q!=='object')return {skip:'не объект'};
+  if(!TYPES[q.type])return {skip:'неизвестный тип «'+q.type+'»'};
+  const text=String(q.text??'').trim();
+  if(!text)return {skip:'пустой текст вопроса'};
+  const out={type:q.type,text};
+  let id=Number(q.id);
+  if(!Number.isInteger(id)||id<0||usedIds.has(id)){
+    id=0;while(usedIds.has(id))id++;
+    fixed.push(where+': присвоен id '+id);
+  }
+  usedIds.add(id);out.id=id;
+  if(typeof q.img==='string'&&q.img.trim())out.img=q.img.trim();
+  const toInt=v=>{if(typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v)))return Number(v);return v;};
+  if(q.type==='single-answer-question'||q.type==='multiple-answer-question'){
+    if(!Array.isArray(q.options)||q.options.length<2)return {skip:'нужно минимум 2 варианта ответа'};
+    out.options=q.options.map(o=>String(o??'').trim());
+    if(out.options.some(o=>!o))warns.push(where+': есть пустой вариант ответа');
+    const n=out.options.length;
+    if(q.type==='single-answer-question'){
+      let ca=toInt(q.correctAnswer);
+      if(typeof q.correctAnswer==='string'&&Number.isInteger(ca))fixed.push(where+': ответ «'+q.correctAnswer+'» преобразован в число');
+      if(Number.isInteger(ca)&&ca===n){ca=n-1;fixed.push(where+': индекс ответа был 1-based ('+n+'), исправлен на '+(n-1));}
+      if(!Number.isInteger(ca)||ca<0||ca>=n){warns.push(where+': правильный ответ вне диапазона — исправьте в редакторе');ca=null;}
+      out.correctAnswer=ca;
+    }else{
+      let ca=Array.isArray(q.correctAnswer)?q.correctAnswer.slice():(Number.isInteger(toInt(q.correctAnswer))?[toInt(q.correctAnswer)]:[]);
+      if(!Array.isArray(q.correctAnswer)&&ca.length)fixed.push(where+': ответ-число обёрнут в массив');
+      ca=ca.map(toInt);
+      const before=ca.length;
+      ca=[...new Set(ca.filter(Number.isInteger))];
+      if(ca.length<before)fixed.push(where+': убраны дубли/некорректные индексы ответов');
+      if(ca.length&&ca.every(i=>i>=1)&&Math.max(...ca)===n){ca=ca.map(i=>i-1);fixed.push(where+': индексы ответов были 1-based, сдвинуты на −1');}
+      const bad=ca.filter(i=>i<0||i>=n);
+      if(bad.length){warns.push(where+': индексы ответов вне диапазона ('+bad.join(', ')+') — исправьте в редакторе');ca=ca.filter(i=>i>=0&&i<n);}
+      if(!ca.length)warns.push(where+': не отмечен ни один правильный ответ');
+      out.correctAnswer=ca.sort((a,b)=>a-b);
+    }
+  }else if(q.type==='written-answer-question'){
+    let ca=q.correctAnswer;
+    if(typeof ca==='string'){ca=[ca];fixed.push(where+': строковый ответ обёрнут в массив');}
+    if(!Array.isArray(ca))ca=[];
+    ca=ca.map(s=>String(s??'').trim()).filter(Boolean);
+    if(!ca.length)warns.push(where+': нет ни одного принимаемого ответа');
+    out.correctAnswer=ca;
+  }else if(q.type==='matching-question'){
+    if(!Array.isArray(q.optionsLeft)||!Array.isArray(q.optionsRight)||!q.optionsLeft.length||!q.optionsRight.length)return {skip:'пустые списки сопоставления'};
+    out.optionsLeft=q.optionsLeft.map(s=>String(s??'').trim());
+    out.optionsRight=q.optionsRight.map(s=>String(s??'').trim());
+    let ca=Array.isArray(q.correctAnswer)?q.correctAnswer.map(toInt):[];
+    const L=out.optionsLeft.length,R=out.optionsRight.length;
+    if(ca.length===L&&ca.every(Number.isInteger)&&ca.every(i=>i>=1)&&Math.max(...ca)===R&&new Set(ca).size===L){ca=ca.map(i=>i-1);fixed.push(where+': индексы сопоставления были 1-based, сдвинуты на −1');}
+    if(ca.length!==L){warns.push(where+': число связей ('+ca.length+') не равно числу левых элементов ('+L+')');while(ca.length<L)ca.push(null);ca=ca.slice(0,L);}
+    ca=ca.map(i=>Number.isInteger(i)&&i>=0&&i<R?i:null);
+    if(ca.some(i=>i===null))warns.push(where+': есть незаполненные связи — исправьте в редакторе');
+    out.correctAnswer=ca;
+  }else if(q.type==='sequence-question'){
+    if(!Array.isArray(q.lines)||q.lines.length<2)return {skip:'нужно минимум 2 строки последовательности'};
+    out.lines=q.lines.map(s=>String(s??'').trim());
+    const n=out.lines.length;
+    let ca=Array.isArray(q.correctAnswer)?q.correctAnswer.map(toInt):null;
+    const isPerm=a=>Array.isArray(a)&&a.length===n&&a.every(Number.isInteger)&&new Set(a).size===n&&a.every(i=>i>=0&&i<n);
+    if(!ca){ca=out.lines.map((_,i)=>i);fixed.push(where+': порядок не задан, использован исходный');}
+    else if(!isPerm(ca)&&isPerm(ca.map(i=>i-1))){ca=ca.map(i=>i-1);fixed.push(where+': порядок был 1-based, сдвинут на −1');}
+    else if(!isPerm(ca)){warns.push(where+': некорректный порядок — сброшен на исходный, проверьте в редакторе');ca=out.lines.map((_,i)=>i);}
+    out.correctAnswer=ca;
+  }
+  return {q:out};
+}
+function normalizeImport(raw){
+  if(!raw||typeof raw!=='object'||!Array.isArray(raw.subjects))return {error:'Ожидался объект вида {"subjects":[{"id","name","questions":[…]}]}'};
+  const out={subjects:[]},fixed=[],warns=[],skipped=[];
+  raw.subjects.forEach((s,si)=>{
+    if(!s||typeof s!=='object'){skipped.push('Предмет №'+(si+1)+': не объект');return;}
+    const name=String(s.name??'').trim();
+    if(!name){skipped.push('Предмет №'+(si+1)+': нет названия');return;}
+    if(!Array.isArray(s.questions)){skipped.push('«'+name+'»: нет массива questions');return;}
+    const subj={id:String(s.id??('s'+Date.now().toString(36)+si)),name,questions:[]};
+    const usedIds=new Set();
+    s.questions.forEach((q,qi)=>{
+      const where='«'+name+'», вопрос '+(qi+1);
+      const r=normalizeQuestion(q,where,fixed,warns,usedIds);
+      if(r.q)subj.questions.push(r.q);else skipped.push(where+': '+r.skip);
+    });
+    out.subjects.push(subj);
+  });
+  return {data:out,fixed,warns,skipped};
+}
+
+/* ---------- navigation ---------- */
+const NAV=[{id:'home',label:'Тесты',icon:'home'},{id:'overview',label:'Обзор',icon:'list'},{id:'mistakes',label:'Ошибки',icon:'xcirc'},{id:'data',label:'Данные',icon:'db'}];
+const viewSection=v=>v==='overview-detail'?'overview':(v==='test'||v==='result')?'home':v==='editor'?(ui.edit?(ui.edit.from==='overview-detail'?'overview':ui.edit.from==='mistakes'?'mistakes':(ui.edit.from==='test'||ui.edit.from==='result')?'home':'data'):'data'):v;
+function renderNav(){
+  const sec=viewSection(ui.view);
+  $('#tabbar').innerHTML=NAV.map(n=>`<button data-action="nav" data-view="${n.id}" class="${sec===n.id?'on':''}" aria-label="${n.label}">${ic(n.icon)}<span>${n.label}</span>${n.id==='mistakes'&&mistakes.length?`<span class="bdg">${mistakes.length>99?'99+':mistakes.length}</span>`:''}</button>`).join('');
+  $('#topnav').innerHTML=NAV.map(n=>`<button data-action="nav" data-view="${n.id}" class="${sec===n.id?'on':''}">${n.label}${n.id==='mistakes'&&mistakes.length?' ('+mistakes.length+')':''}</button>`).join('');
+}
+function go(view){ui.view=view;render();window.scrollTo(0,0);}
+function stopTimer(){if(ui.timerId){clearInterval(ui.timerId);ui.timerId=null;}}
+function render(){
+  stopTimer();
+  if(ui.observer){ui.observer.disconnect();ui.observer=null;}
+  const v=ui.view;
+  const fn={home:vHome,overview:vOverview,'overview-detail':vOverviewDetail,mistakes:vMistakes,data:vData,editor:vEditor,test:vTest,result:vResult}[v]||vHome;
+  $('#view').innerHTML=fn();
+  renderNav();
+  if(v==='overview')bindOverview();
+  if(v==='test')bindTest();
+}
+
+/* ---------- home ---------- */
+function vHome(){
+  const tq=totalQuestions();
+  let h=`<div class="stats">
+    <div class="cell"><div class="num">${data.subjects.length}</div><div class="lbl">Предметы</div></div>
+    <div class="cell"><div class="num">${tq}</div><div class="lbl">Вопросы</div></div>
+    <button class="cell" data-action="nav" data-view="mistakes"><div class="num" ${mistakes.length?'style="color:var(--bad)"':''}>${mistakes.length}</div><div class="lbl">Ошибки</div></button>
+  </div>`;
+  if(session){
+    h+=`<div class="banner blue">${ic('flag')}<div class="grow"><b>Незавершённый тест:</b> ${esc(session.title)} · вопрос ${session.idx+1} из ${session.items.length}</div><button class="btn sm" data-action="resume-session">Продолжить</button><button class="iconbtn" data-action="discard-session" title="Сбросить тест">${ic('x')}</button></div>`;
+  }
+  if(mistakes.length){
+    h+=`<div class="banner">${ic('alert')}<div class="grow">Накопилось ошибок: <b>${mistakes.length}</b></div><button class="btn sm soft" data-action="start-practice">Проработать</button></div>`;
+  }
+  const cnt=settings.randomCount==='all'?tq:Math.min(Number(settings.randomCount)||30,tq);
+  h+=`<div class="sect"><h2>Экзамен</h2><div class="panel exam">
+    <h3>Случайный тест</h3>
+    <p>${tq?`${cnt} случайных вопросов из всех предметов${settings.timerOn?' · '+cnt+' мин':''}`:'Сначала импортируйте вопросы'}</p>
+    <div class="controls">
+      <label class="small muted">Вопросов
+        <select data-change="random-count" style="margin-left:6px">
+          ${[10,20,30,50].map(n=>`<option value="${n}" ${String(settings.randomCount)===String(n)?'selected':''}>${n}</option>`).join('')}
+          <option value="all" ${settings.randomCount==='all'?'selected':''}>Все</option>
+        </select></label>
+      <label class="check"><input type="checkbox" data-change="timer-toggle" ${settings.timerOn?'checked':''}> Таймер (1 мин/вопрос)</label>
+    </div>
+    <button class="btn wide" data-action="start-random" ${tq?'':'disabled'}>${ic('shuffle')} Начать случайный тест</button>
+  </div></div>`;
+  h+=`<div class="sect"><h2>Предметы</h2>`;
+  if(!data.subjects.length){
+    h+=`<div class="panel empty">${ic('db')}<h3>Пока нет вопросов</h3><p>Импортируйте файл с вопросами (.txt или .json) — тот же самый, что вы использовали в старом приложении.</p><div class="btnrow"><button class="btn" data-action="nav" data-view="data">${ic('upload')} Импортировать файл</button></div></div>`;
+  }else{
+    h+=`<div class="panel slist">`+data.subjects.map(s=>`<div class="srow">
+      <button class="main" data-action="open-subject-overview" data-id="${esc(s.id)}" title="Открыть обзор предмета"><div class="sname">${esc(s.name)}</div><div class="scount">${s.questions.length} ${plural(s.questions.length,'вопрос','вопроса','вопросов')}</div></button>
+      <button class="btn sm soft" data-action="start-subject" data-id="${esc(s.id)}" ${s.questions.length?'':'disabled'}>${ic('play')} Тест</button>
+    </div>`).join('')+`</div>`;
+  }
+  h+=`</div>`;
+  return h;
+}
+function plural(n,a,b,c){const m=n%100;if(m>=11&&m<=14)return c;const k=n%10;return k===1?a:k>=2&&k<=4?b:c;}
+
+/* ---------- overview ---------- */
+function ovCompute(){
+  const f=ui.ov;const q=normText(f.search);
+  f.list=[];
+  for(const s of data.subjects){
+    if(f.subject!=='all'&&String(s.id)!==String(f.subject))continue;
+    for(const qu of s.questions){
+      if(f.type!=='all'&&qu.type!==f.type)continue;
+      if(q&&!normText(qu.text).includes(q))continue;
+      f.list.push({s,q:qu});
+    }
+  }
+}
+function ovRowHTML(it,i){
+  return `<button class="ovrow" data-action="ov-open" data-i="${i}"><div class="qtext">${esc(it.q.text)}</div><div class="qmeta"><span class="tag">${TYPE_SHORT[it.q.type]}</span><span class="subj">${esc(it.s.name)}</span><span>№${it.q.id}</span></div></button>`;
+}
+function vOverview(){
+  const f=ui.ov;ovCompute();f.shown=60;
+  return `<h1 class="vt">Обзор вопросов</h1>
+  <div class="ovtools">
+    <div class="search">${ic('search')}<input id="ovsearch" placeholder="Поиск по тексту вопроса" value="${esc(f.search)}" autocomplete="off"></div>
+    <select id="ovsubject" aria-label="Предмет"><option value="all">Все предметы</option>${data.subjects.map(s=>`<option value="${esc(s.id)}" ${String(f.subject)===String(s.id)?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+    <select id="ovtype" aria-label="Тип вопроса"><option value="all">Все типы</option>${Object.keys(TYPES).map(t=>`<option value="${t}" ${f.type===t?'selected':''}>${TYPES[t]}</option>`).join('')}</select>
+  </div>
+  <div class="ovcount" id="ovcount">Найдено: ${f.list.length}</div>
+  ${f.list.length?`<div class="ovlist" id="ovlist">${f.list.slice(0,f.shown).map(ovRowHTML).join('')}</div><div id="ovsentinel" style="height:1px"></div>`:`<div class="panel empty">${ic('search')}<h3>Ничего не найдено</h3><p>${totalQuestions()?'Попробуйте изменить запрос или фильтры.':'Сначала импортируйте вопросы во вкладке «Данные».'}</p></div>`}`;
+}
+function bindOverview(){
+  const inp=$('#ovsearch');if(!inp)return;
+  const redraw=debounce(()=>{
+    ui.ov.search=inp.value;ui.ov.shown=60;ovCompute();
+    const list=$('#ovlist');const cnt=$('#ovcount');
+    if(cnt)cnt.textContent='Найдено: '+ui.ov.list.length;
+    const wrap=$('#view');
+    if(!ui.ov.list.length){render();return;}
+    if(!list){render();return;}
+    list.innerHTML=ui.ov.list.slice(0,ui.ov.shown).map(ovRowHTML).join('');
+    observeSentinel();
+  },160);
+  inp.addEventListener('input',redraw);
+  $('#ovsubject').addEventListener('change',e=>{ui.ov.subject=e.target.value;render();});
+  $('#ovtype').addEventListener('change',e=>{ui.ov.type=e.target.value;render();});
+  observeSentinel();
+}
+function observeSentinel(){
+  const sen=$('#ovsentinel');if(!sen)return;
+  if(ui.observer)ui.observer.disconnect();
+  ui.observer=new IntersectionObserver(en=>{
+    if(!en[0].isIntersecting)return;
+    const f=ui.ov;if(f.shown>=f.list.length)return;
+    const from=f.shown;f.shown=Math.min(f.shown+80,f.list.length);
+    $('#ovlist').insertAdjacentHTML('beforeend',f.list.slice(from,f.shown).map((it,k)=>ovRowHTML(it,from+k)).join(''));
+  },{rootMargin:'600px'});
+  ui.observer.observe(sen);
+}
+function reviewHTML(q){
+  if(q.type==='single-answer-question'||q.type==='multiple-answer-question'){
+    const corr=q.type==='single-answer-question'?[q.correctAnswer]:(q.correctAnswer||[]);
+    return q.options.map((o,i)=>{
+      const ok=corr.includes(i);
+      return `<div class="opt ${ok?'correct':''}" disabled><span class="key">${LETTERS[i]||i+1}</span><span class="grow">${esc(o)}</span>${ok?`<span class="st" style="color:var(--ok)">${ic('check')}</span>`:''}</div>`;
+    }).join('')+(q.type==='multiple-answer-question'&&!corr.length?'<p class="small muted">Правильные ответы не заданы — откройте редактор.</p>':'');
+  }
+  if(q.type==='written-answer-question'){
+    return `<div class="wreview"><span class="small muted">Принимаемые ответы:</span><br>${(q.correctAnswer||[]).map(esc).join(' &nbsp;/&nbsp; ')||'—'}</div>`;
+  }
+  if(q.type==='matching-question'){
+    return `<div class="mreview">`+q.optionsLeft.map((l,i)=>{
+      const r=q.correctAnswer&&q.correctAnswer[i]!=null?q.optionsRight[q.correctAnswer[i]]:null;
+      return `<div class="mpair ${r==null?'bad':''}"><div>${esc(l)}</div><div>${r!=null?esc(r):'связь не задана'}</div></div>`;
+    }).join('')+`</div>`;
+  }
+  if(q.type==='sequence-question'){
+    const order=q.correctAnswer||q.lines.map((_,i)=>i);
+    return `<div class="seq">`+order.map((oi,pos)=>`<div class="seqrow ok"><span class="n">${pos+1}</span><span class="t">${esc(q.lines[oi])}</span></div>`).join('')+`</div>`;
+  }
+  return '';
+}
+function vOverviewDetail(){
+  const f=ui.ov;const it=f.list[f.idx];
+  if(!it)return vOverview();
+  const q=it.q;
+  return `<div class="backrow"><button class="linkbtn" data-action="ov-back">${ic('left')} Обзор</button><span class="grow"></span><span class="ovtopnav"><span class="small muted">${f.idx+1} / ${f.list.length}</span><button class="iconbtn" data-action="ov-prev" title="Предыдущий" ${f.idx===0?'disabled':''}>${ic('left')}</button><button class="iconbtn" data-action="ov-next" title="Следующий" ${f.idx>=f.list.length-1?'disabled':''}>${ic('right')}</button></span></div>
+  <div class="qhead"><span class="tag brand">${esc(it.s.name)}</span><span class="tag">${TYPES[q.type]}</span><span class="tag">№${q.id}</span></div>
+  <div class="qtext">${esc(q.text)}</div>
+  ${q.img?`<img class="qimg" src="${esc(q.img)}" alt="Иллюстрация к вопросу" loading="lazy">`:''}
+  ${reviewHTML(q)}
+  <div class="savebar"><button class="btn soft" data-action="edit-question" data-sid="${esc(it.s.id)}" data-qid="${q.id}">${ic('pencil')} Редактировать</button><button class="btn ghost" data-action="start-subject" data-id="${esc(it.s.id)}">${ic('play')} Тест по предмету</button></div>
+  ${f.list.length>1?`<div class="ovpager" aria-label="Листание вопросов"><button class="ovpbtn" data-action="ov-prev" aria-label="Предыдущий вопрос" ${f.idx===0?'disabled':''}>${ic('left')}</button><span class="ovpcount">${f.idx+1} / ${f.list.length}</span><button class="ovpbtn" data-action="ov-next" aria-label="Следующий вопрос" ${f.idx>=f.list.length-1?'disabled':''}>${ic('right')}</button></div><div class="ovpager-space"></div>`:''}`;
+}
+
+/* ---------- mistakes ---------- */
+function vMistakes(){
+  if(!mistakes.length)return `<h1 class="vt">Ошибки</h1><div class="panel empty">${ic('check')}<h3>Ошибок нет</h3><p>Сюда попадают вопросы, на которые вы ответили неверно или пропустили. Отвечайте правильно в режиме «Проработать» — и ошибки будут исчезать.</p><button class="btn" data-action="nav" data-view="home">К тестам</button></div>`;
+  return `<h1 class="vt">Ошибки <span class="tag bad" style="vertical-align:middle">${mistakes.length}</span></h1>
+  <div class="rowline" style="margin-bottom:12px"><button class="btn grow" data-action="start-practice">${ic('play')} Проработать все</button><button class="btn dghost" data-action="mistakes-clear">${ic('trash')} Очистить</button></div>
+  <div class="ovlist">${mistakes.map((m,i)=>{
+    const s=subjectById(m.subjectId);
+    return `<div class="ovrow" style="display:flex;gap:8px;align-items:flex-start;content-visibility:auto;contain-intrinsic-size:auto 84px">
+      <button class="grow" style="text-align:left" data-action="mistake-open" data-i="${i}"><div class="qtext">${esc(m.question.text)}</div><div class="qmeta"><span class="tag">${TYPE_SHORT[m.question.type]||m.question.type}</span><span class="subj">${esc(s?s.name:'предмет удалён')}</span></div></button>
+      <button class="iconbtn" data-action="mistake-edit" data-i="${i}" title="Редактировать вопрос (например, неверный правильный ответ)">${ic('pencil')}</button>
+      <button class="iconbtn" data-action="mistake-del" data-i="${i}" title="Убрать из ошибок">${ic('x')}</button>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- data tab ---------- */
+function storageInfo(){
+  let bytes=0;
+  for(const k of Object.values(LS)){const v=localStorage.getItem(k);if(v)bytes+=(k.length+v.length)*2;}
+  return bytes;
+}
+function vData(){
+  const bytes=storageInfo();const kb=(bytes/1024).toFixed(0);const pct=Math.min(100,bytes/(5*1024*1024)*100);
+  return `<h1 class="vt">Данные</h1>
+  <div class="sect" style="margin-top:0"><h2>Импорт</h2><div class="panel">
+    <div class="drow">${ic('upload')}<div class="grow"><div class="dt">Загрузить JSON-файл</div><div class="dd">Формат старого приложения: {"subjects":[…]} · вопросы всех 5 типов</div></div><button class="btn sm soft" data-action="import-file">Выбрать файл</button></div>
+    <div class="drow" style="display:block"><div class="dt" style="margin-bottom:6px">…или вставьте JSON текстом</div><textarea class="pastearea" id="pasteJson" placeholder='{"subjects":[{"id":"pdd","name":"ПДД","questions":[…]}]}' spellcheck="false"></textarea><div style="margin-top:8px"><button class="btn sm soft" data-action="import-paste">Проверить и импортировать</button></div></div>
+  </div></div>
+  <div class="sect"><h2>Экспорт и проверка</h2><div class="panel">
+    <div class="drow">${ic('download')}<div class="grow"><div class="dt">Скачать все предметы</div><div class="dd">${data.subjects.length} ${plural(data.subjects.length,'предмет','предмета','предметов')} · ${totalQuestions()} ${plural(totalQuestions(),'вопрос','вопроса','вопросов')}</div></div><button class="btn sm soft" data-action="export" ${totalQuestions()?'':'disabled'}>Скачать</button></div>
+    <div class="drow">${ic('check')}<div class="grow"><div class="dt">Проверить данные</div><div class="dd">Поиск ошибок в правильных ответах и структуре, автоисправление</div></div><button class="btn sm soft" data-action="check-data" ${totalQuestions()?'':'disabled'}>Проверить</button></div>
+  </div></div>
+  <div class="sect"><h2>Предметы и вопросы</h2><div class="panel">
+    ${data.subjects.map(s=>`<div class="drow"><div class="grow"><div class="dt">${esc(s.name)}</div><div class="dd">${s.questions.length} ${plural(s.questions.length,'вопрос','вопроса','вопросов')} · id ${esc(s.id)}</div></div><button class="btn sm ghost" data-action="add-question" data-sid="${esc(s.id)}">${ic('plus')} Вопрос</button><button class="iconbtn" data-action="rename-subject" data-sid="${esc(s.id)}" title="Переименовать">${ic('pencil')}</button><button class="iconbtn" style="color:var(--bad)" data-action="del-subject" data-sid="${esc(s.id)}" title="Удалить предмет">${ic('trash')}</button></div>`).join('')}
+    <div class="drow"><button class="btn sm ghost" data-action="add-subject">${ic('plus')} Добавить предмет</button></div>
+  </div></div>
+  <div class="sect"><h2>Настройки</h2><div class="panel">
+    <div class="drow"><div class="grow"><div class="dt">Тема оформления</div></div><select data-change="theme-select" style="height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px"><option value="auto" ${settings.theme==='auto'?'selected':''}>Как в системе</option><option value="light" ${settings.theme==='light'?'selected':''}>Светлая</option><option value="dark" ${settings.theme==='dark'?'selected':''}>Тёмная</option></select></div>
+    <div class="drow"><div class="grow"><div class="dt">Перемешивать варианты ответов</div><div class="dd">В тестах с одним или несколькими ответами</div></div><label class="check"><input type="checkbox" data-change="shuffle-toggle" ${settings.shuffleOptions?'checked':''}></label></div>
+    <div class="drow"><div class="grow"><div class="dt">Таймер в тестах</div><div class="dd">1 минута на вопрос, как в старом приложении</div></div><label class="check"><input type="checkbox" data-change="timer-toggle" ${settings.timerOn?'checked':''}></label></div>
+  </div></div>
+  <div class="sect"><h2>Хранилище</h2><div class="panel">
+    <div class="drow" style="display:block"><div class="rowline"><div class="grow"><div class="dt">Занято: ${kb} КБ из ~5 МБ</div><div class="dd">Данные хранятся только в этом браузере. Делайте экспорт перед очисткой браузера или переносом на другое устройство.</div></div></div><div class="storagebar"><div style="width:${pct.toFixed(1)}%"></div></div></div>
+   
+    <div class="drow">${ic('alert')}<div class="grow"><div class="dt" style="color:var(--bad)">Сбросить всё</div><div class="dd">Удалит предметы, ошибки, настройки и незавершённый тест</div></div><button class="btn sm dghost" data-action="reset-all">Сбросить</button></div>
+  </div></div>`;
+}
+
+/* ---------- editor ---------- */
+function openEditor(sid,qid,from){
+  const s=subjectById(sid);if(!s){toast('Предмет этого вопроса удалён — вопрос можно только убрать из ошибок');return;}
+  let draft;
+  if(qid==null){
+    draft={id:null,type:'single-answer-question',text:'',options:['',''],correctAnswer:null};
+  }else{
+    const q=s.questions.find(x=>x.id===Number(qid));if(!q){toast('Вопрос не найден в данных — возможно, он был удалён');return;}
+    draft=JSON.parse(JSON.stringify(q));
+    if(draft.type==='sequence-question'&&Array.isArray(draft.correctAnswer)){
+      draft.lines=draft.correctAnswer.map(i=>draft.lines[i]);
+      draft.correctAnswer=draft.lines.map((_,i)=>i);
+    }
+    if(draft.type==='matching-question'&&Array.isArray(draft.correctAnswer)){
+      while(draft.correctAnswer.length<draft.optionsLeft.length)draft.correctAnswer.push(null);
+    }
+    if(draft.type==='multiple-answer-question'&&!Array.isArray(draft.correctAnswer))draft.correctAnswer=[];
+    if(draft.type==='written-answer-question'&&!Array.isArray(draft.correctAnswer))draft.correctAnswer=[''];
+  }
+  ui.edit={sid:String(sid),qid:qid==null?null:Number(qid),draft,from:from||'data'};
+  go('editor');
+}
+function edTypeFields(d){
+  const t=d.type;
+  if(t==='single-answer-question'||t==='multiple-answer-question'){
+    const single=t==='single-answer-question';
+    const corr=single?[d.correctAnswer]:(d.correctAnswer||[]);
+    return `<div class="field"><label>Варианты ответа ${single?'(отметьте один правильный)':'(отметьте все правильные)'}</label>
+    ${d.options.map((o,i)=>`<div class="edopt"><input type="${single?'radio':'checkbox'}" name="edcorr" data-change="ed-correct" data-i="${i}" ${corr.includes(i)?'checked':''} aria-label="Правильный ответ ${i+1}"><input class="tinput" data-bind="opt" data-i="${i}" value="${esc(o)}" placeholder="Вариант ${LETTERS[i]||i+1}"><button class="iconbtn" data-action="ed-del-opt" data-i="${i}" title="Удалить вариант">${ic('trash')}</button></div>`).join('')}
+    <button class="btn sm ghost" data-action="ed-add-opt">${ic('plus')} Добавить вариант</button></div>`;
+  }
+  if(t==='written-answer-question'){
+    return `<div class="field"><label>Принимаемые ответы (любой из них засчитывается; регистр, «ё/е» и пробелы не важны)</label>
+    ${(d.correctAnswer||[]).map((a,i)=>`<div class="edopt"><input class="tinput" data-bind="variant" data-i="${i}" value="${esc(a)}" placeholder="Ответ"><button class="iconbtn" data-action="ed-del-variant" data-i="${i}" title="Удалить">${ic('trash')}</button></div>`).join('')}
+    <button class="btn sm ghost" data-action="ed-add-variant">${ic('plus')} Добавить вариант ответа</button></div>`;
+  }
+  if(t==='matching-question'){
+    return `<div class="field"><label>Правый столбец (значения)</label>
+    ${d.optionsRight.map((r,i)=>`<div class="edright"><input class="tinput" data-bind="right" data-i="${i}" value="${esc(r)}" placeholder="Значение ${i+1}"><button class="iconbtn" style="color:var(--bad)" data-action="ed-del-right" data-i="${i}" title="Удалить">${ic('trash')}</button></div>`).join('')}
+    <button class="btn sm ghost" data-action="ed-add-right">${ic('plus')} Добавить значение</button></div>
+    <div class="field"><label>Левый столбец и правильная связь</label>
+    ${d.optionsLeft.map((l,i)=>`<div class="edmap"><input class="tinput" data-bind="left" data-i="${i}" value="${esc(l)}" placeholder="Элемент ${i+1}"><select data-change="ed-map" data-i="${i}" aria-label="Связь для элемента ${i+1}"><option value="">— связь —</option>${d.optionsRight.map((r,ri)=>`<option value="${ri}" ${d.correctAnswer[i]===ri?'selected':''}>${esc(r.length>22?r.slice(0,22)+'…':r)}</option>`).join('')}</select><button class="iconbtn" style="color:var(--bad)" data-action="ed-del-left" data-i="${i}" title="Удалить">${ic('trash')}</button></div>`).join('')}
+    <button class="btn sm ghost" data-action="ed-add-left">${ic('plus')} Добавить элемент</button></div>`;
+  }
+  if(t==='sequence-question'){
+    return `<div class="field"><label>Строки в правильном порядке (в тесте они перемешиваются)</label>
+    ${d.lines.map((l,i)=>`<div class="edopt"><span class="key" style="flex:none;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650">${i+1}</span><input class="tinput" data-bind="line" data-i="${i}" value="${esc(l)}" placeholder="Шаг ${i+1}"><button class="iconbtn" data-action="ed-seq-up" data-i="${i}" title="Выше" ${i===0?'disabled':''}>${ic('up')}</button><button class="iconbtn" data-action="ed-seq-down" data-i="${i}" title="Ниже" ${i===d.lines.length-1?'disabled':''}>${ic('down')}</button><button class="iconbtn" style="color:var(--bad)" data-action="ed-del-line" data-i="${i}" title="Удалить">${ic('trash')}</button></div>`).join('')}
+    <button class="btn sm ghost" data-action="ed-add-line">${ic('plus')} Добавить шаг</button></div>`;
+  }
+  return '';
+}
+function vEditor(){
+  const e=ui.edit;if(!e)return vData();
+  const s=subjectById(e.sid);const d=e.draft;const isNew=e.qid==null;
+  return `<div class="backrow"><button class="linkbtn" data-action="ed-cancel">${ic('left')} Отмена</button></div>
+  <h1 class="vt">${isNew?'Новый вопрос':'Вопрос №'+e.qid}</h1>
+  <div class="qhead"><span class="tag brand">${esc(s?s.name:'')}</span>${isNew?`<select data-change="ed-type" style="height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px;font-size:13.5px">${Object.keys(TYPES).map(t=>`<option value="${t}" ${d.type===t?'selected':''}>${TYPES[t]}</option>`).join('')}</select>`:`<span class="tag">${TYPES[d.type]}</span>`}</div>
+  ${e.from==='test'?'<p class="small muted" style="margin:0 0 12px">После сохранения вопрос в текущем тесте обновится, а ответ на него нужно будет дать заново.</p>':''}
+  ${e.from==='result'?'<p class="small muted" style="margin:0 0 12px">После сохранения результат теста будет пересчитан с новым правильным ответом.</p>':''}
+  <div class="field"><label>Текст вопроса</label><textarea class="tarea" data-bind="text" placeholder="Введите текст вопроса">${esc(d.text)}</textarea></div>
+  <div class="field"><label>Изображение (необязательно): ссылка или файл</label>
+    ${d.img?`<img class="qimg" src="${esc(d.img)}" alt="Изображение вопроса" style="max-height:180px">`:''}
+    <input class="tinput" data-bind="img" value="${esc(d.img||'')}" placeholder="https://… или data:image/…">
+    <div class="rowline" style="margin-top:8px"><button class="btn sm ghost" data-action="ed-img-file">${ic('upload')} Загрузить файл</button>${d.img?`<button class="btn sm dghost" data-action="ed-img-del">${ic('trash')} Удалить изображение</button>`:''}</div>
+  </div>
+  ${edTypeFields(d)}
+  <div class="savebar"><button class="btn" data-action="ed-save">${ic('check')} Сохранить</button>${!isNew&&e.from!=='test'?`<button class="btn dghost" data-action="ed-delete">${ic('trash')} Удалить вопрос</button>`:''}<button class="btn ghost" data-action="ed-cancel">Отмена</button></div>`;
+}
+function edRefresh(){$('#view').innerHTML=vEditor();}
+function edValidate(d){
+  if(!d.text.trim())return 'Введите текст вопроса';
+  const t=d.type;
+  if(t==='single-answer-question'){
+    if(d.options.length<2||d.options.some(o=>!o.trim()))return 'Нужно минимум 2 непустых варианта ответа';
+    if(!Number.isInteger(d.correctAnswer)||d.correctAnswer<0||d.correctAnswer>=d.options.length)return 'Отметьте правильный ответ';
+  }else if(t==='multiple-answer-question'){
+    if(d.options.length<2||d.options.some(o=>!o.trim()))return 'Нужно минимум 2 непустых варианта ответа';
+    if(!d.correctAnswer.length)return 'Отметьте хотя бы один правильный ответ';
+  }else if(t==='written-answer-question'){
+    if(!d.correctAnswer.some(a=>a.trim()))return 'Добавьте хотя бы один принимаемый ответ';
+  }else if(t==='matching-question'){
+    if(!d.optionsLeft.length||!d.optionsRight.length)return 'Заполните оба столбца';
+    if(d.optionsLeft.some(x=>!x.trim())||d.optionsRight.some(x=>!x.trim()))return 'В столбцах есть пустые элементы';
+    if(d.correctAnswer.length!==d.optionsLeft.length||d.correctAnswer.some(x=>x==null))return 'Задайте связь для каждого левого элемента';
+  }else if(t==='sequence-question'){
+    if(d.lines.length<2||d.lines.some(l=>!l.trim()))return 'Нужно минимум 2 непустых шага';
+  }
+  return null;
+}
+function edSave(){
+  const e=ui.edit;const d=e.draft;
+  const err=edValidate(d);
+  if(err){toast(err);return;}
+  const s=subjectById(e.sid);if(!s)return;
+  d.text=d.text.trim();
+  if(d.img)d.img=d.img.trim();else delete d.img;
+  if(d.type==='single-answer-question'||d.type==='multiple-answer-question')d.options=d.options.map(o=>o.trim());
+  if(d.type==='written-answer-question')d.correctAnswer=d.correctAnswer.map(a=>a.trim()).filter(Boolean);
+  if(d.type==='matching-question'){d.optionsLeft=d.optionsLeft.map(x=>x.trim());d.optionsRight=d.optionsRight.map(x=>x.trim());}
+  if(d.type==='sequence-question'){d.lines=d.lines.map(l=>l.trim());d.correctAnswer=d.lines.map((_,i)=>i);}
+  let qid=e.qid;
+  if(qid==null){
+    qid=s.questions.reduce((m,q)=>Math.max(m,q.id),-1)+1;
+    d.id=qid;s.questions.push(d);
+  }else{
+    const i=s.questions.findIndex(q=>q.id===qid);
+    d.id=qid;s.questions[i]=d;
+  }
+  const from=e.from;
+  let cleared=0;
+  mistakes=mistakes.map(m=>mKey(m.subjectId,m.question.id)===mKey(e.sid,qid)?{...m,question:JSON.parse(JSON.stringify(d))}:m);
+  if(from!=='result'){
+    // если после правки ключа сохранённый ответ пользователя стал верным — ошибка больше не ошибка
+    mistakes=mistakes.filter(m=>{
+      if(mKey(m.subjectId,m.question.id)!==mKey(e.sid,qid))return true;
+      if(m.userAnswer!=null&&isCorrect(d,m.userAnswer)){cleared++;return false;}
+      return true;
+    });
+  }
+  saveData();saveMistakes();
+  ui.edit=null;
+  let msg=cleared?'Сохранено: ваш ответ верен — вопрос убран из ошибок':'Сохранено';
+  if(from==='overview-detail'){ovCompute();ui.ov.idx=Math.max(0,ui.ov.list.findIndex(x=>String(x.s.id)===e.sid&&x.q.id===qid));go('overview-detail');}
+  else if(from==='result'){const changed=regradeResult(e.sid,qid,d);go('result');msg=changed?'Вопрос исправлен — результат пересчитан':'Вопрос обновлён';}
+  else if(from==='test'){refreshSessionQuestion(e.sid,qid,d);go('test');msg='Вопрос обновлён — ответьте на него заново';}
+  else go(from==='mistakes'?'mistakes':'data');
+  toast(msg);
+}
+
+/* ---------- test engine ---------- */
+function makeItem(it){
+  const q=it.q;const out={q,subjectId:it.subjectId};
+  const n=q.options?q.options.length:0;
+  if((q.type==='single-answer-question'||q.type==='multiple-answer-question')&&settings.shuffleOptions)out.perm=shuffle(q.options.map((_,i)=>i));
+  if(q.type==='matching-question')out.rperm=shuffle(q.optionsRight.map((_,i)=>i));
+  if(q.type==='sequence-question'){
+    const base=q.lines.map((_,i)=>i);
+    let ord=shuffle(base);
+    const key=a=>a.map(i=>q.lines[i]).join('\u0001');
+    for(let k=0;k<6&&key(ord)===key(q.correctAnswer||base);k++)ord=shuffle(base);
+    out.sperm=ord;
+  }
+  return out;
+}
+function startTest(mode,arg){
+  let pool=[],title='';
+  if(mode==='subject'){
+    const s=subjectById(arg);if(!s||!s.questions.length){toast('В предмете нет вопросов');return;}
+    pool=s.questions.map(q=>({q,subjectId:String(s.id)}));title=s.name;
+  }else if(mode==='random'){
+    pool=data.subjects.flatMap(s=>s.questions.map(q=>({q,subjectId:String(s.id)})));
+    if(!pool.length){toast('Сначала импортируйте вопросы');return;}
+    title='Случайный тест';
+  }else if(mode==='practice'){
+    pool=mistakes.map(m=>({q:m.question,subjectId:String(m.subjectId)}));
+    if(!pool.length){toast('Ошибок нет');return;}
+    title='Работа над ошибками';
+  }
+  let items=shuffle(pool);
+  if(mode==='random'){const n=settings.randomCount==='all'?items.length:Math.min(Number(settings.randomCount)||30,items.length);items=items.slice(0,n);}
+  items=items.map(makeItem);
+  session={mode,arg:arg!=null?String(arg):null,title,items,answers:{},idx:0,total:items.length,deadline:settings.timerOn?Date.now()+items.length*60000:null,started:Date.now()};
+  saveSession();
+  ui.mapOpen=false;ui.lock=false;
+  go('test');
+}
+function vTest(){
+  if(!session)return vHome();
+  return `<div class="ttop">
+    <button class="iconbtn" data-action="exit-test" title="Выйти (прогресс сохранится)">${ic('left')}</button>
+    <div class="ttl">${esc(session.title)}</div>
+    ${session.deadline?`<div class="timer" id="timer">--:--</div>`:''}
+    <button class="btn sm ghost" data-action="finish-request">Завершить</button>
+  </div>
+  <div class="tprog"><div id="tprogbar"></div></div>
+  <div class="tmeta"><span class="grow" id="tmeta"></span><button class="btn sm ghost" data-action="map-toggle">${ic('grid')} Сетка</button></div>
+  <div id="qmapwrap"></div>
+  <div class="qbox" id="qbox"></div>
+  <div class="tnav"><button class="btn ghost" data-action="nav-prev" id="btnPrev">${ic('left')} Назад</button><button class="btn soft" data-action="nav-next" id="btnNext">Далее ${ic('right')}</button></div>`;
+}
+function bindTest(){
+  if(!session)return;
+  renderQuestion();
+  if(session.deadline){
+    const tick=()=>{
+      if(!session){stopTimer();return;}
+      const left=session.deadline-Date.now();
+      const el=$('#timer');
+      if(el){el.textContent=fmtTime(left);el.classList.toggle('low',left<60000);}
+      if(left<=0){stopTimer();toast('Время вышло');finishTest(true);}
+    };
+    tick();ui.timerId=setInterval(tick,500);
+  }
+}
+function answeredCount(){return Object.keys(session.answers).length;}
+function renderQuestion(){
+  if(!session||ui.view!=='test')return;
+  const i=session.idx;const it=session.items[i];const q=it.q;
+  $('#tprogbar').style.width=((i+1)/session.total*100)+'%';
+  $('#tmeta').textContent=`Вопрос ${i+1} из ${session.total} · отвечено ${answeredCount()}`;
+  $('#btnPrev').disabled=i===0;
+  $('#btnNext').innerHTML=i===session.total-1?'К завершению '+ic('flag'):'Далее '+ic('right');
+  $('#qmapwrap').innerHTML=ui.mapOpen?`<div class="qmap">${session.items.map((_,k)=>`<button data-action="map-jump" data-k="${k}" class="${session.answers[k]!==undefined?'done':''} ${k===i?'cur':''}">${k+1}</button>`).join('')}</div><button class="btn wide" data-action="finish-request" style="margin-bottom:12px">${ic('flag')} Завершить тест</button>`:'';
+  const ans=session.answers[i];
+  let h=`<div class="qhead"><span class="tag">${TYPES[q.type]}</span><span class="grow"></span><button class="linkbtn" style="display:inline-flex;align-items:center;gap:4px" data-action="test-fix" title="Открыть редактор: исправить текст, варианты или правильный ответ">${ic('pencil')} Исправить вопрос</button></div><div class="qtext">${esc(q.text)}</div>`;
+  if(q.img)h+=`<img class="qimg" src="${esc(q.img)}" alt="Иллюстрация к вопросу" loading="lazy">`;
+  if(q.type==='single-answer-question'){
+    const perm=it.perm||q.options.map((_,k)=>k);
+    h+=perm.map((orig,j)=>`<button class="opt ${ans===orig?'sel':''}" data-action="opt-single" data-j="${j}"><span class="key">${LETTERS[j]||j+1}</span><span class="grow">${esc(q.options[orig])}</span></button>`).join('');
+    h+=`<p class="whint">Нажмите вариант — ответ сохранится, и откроется следующий вопрос.</p>`;
+  }else if(q.type==='multiple-answer-question'){
+    const perm=it.perm||q.options.map((_,k)=>k);
+    const sel=Array.isArray(ans)?ans:[];
+    h+=perm.map((orig,j)=>`<button class="opt ${sel.includes(orig)?'sel':''}" data-action="opt-multi" data-j="${j}"><span class="key">${LETTERS[j]||j+1}</span><span class="grow">${esc(q.options[orig])}</span></button>`).join('');
+    h+=`<div class="confirmrow"><button class="btn wide" data-action="confirm-multi" ${sel.length?'':'disabled'}>Ответить</button></div>`;
+  }else if(q.type==='written-answer-question'){
+    h+=`<input class="winput" id="writtenInput" value="${esc(ans||'')}" placeholder="Введите ответ" autocomplete="off" enterkeyhint="done"><p class="whint">Регистр, «ё/е» и лишние пробелы не важны.</p><div class="confirmrow"><button class="btn wide" data-action="confirm-written">Ответить</button></div>`;
+  }else if(q.type==='matching-question'){
+    const rperm=it.rperm||q.optionsRight.map((_,k)=>k);
+    const map=Array.isArray(ans)?ans.slice():[];
+    h+=`<p class="whint" style="margin:0 0 8px">Нажмите элемент слева, затем его пару справа. Повторное нажатие на левый элемент снимает связь.</p><div class="match"><div class="mcol">`;
+    h+=q.optionsLeft.map((l,li)=>{
+      const linked=map[li]!=null;
+      return `<button class="mopt ${ui.matchSel===li?'sel':''} ${linked?'linked':''}" data-action="match-left" data-i="${li}">${esc(l)}${linked?`<span class="n">${li+1}</span>`:''}</button>`;
+    }).join('');
+    h+=`</div><div class="mcol">`;
+    h+=rperm.map((orig,j)=>{
+      const li=map.findIndex(v=>v===orig);
+      return `<button class="mopt ${li>=0?'linked':''}" data-action="match-right" data-j="${j}">${esc(q.optionsRight[orig])}${li>=0?`<span class="n">${li+1}</span>`:''}</button>`;
+    }).join('');
+    h+=`</div></div>`;
+    const done=q.optionsLeft.every((_,li)=>map[li]!=null);
+    h+=`<div class="confirmrow rowline"><button class="btn grow" data-action="confirm-match" ${done?'':'disabled'}>Ответить</button>${map.some(v=>v!=null)?`<button class="btn ghost" data-action="match-reset">Сбросить</button>`:''}</div>`;
+  }else if(q.type==='sequence-question'){
+    if(!ui.seqOrder)ui.seqOrder=Array.isArray(ans)?ans.slice():(it.sperm||q.lines.map((_,k)=>k)).slice();
+    h+=`<p class="whint" style="margin:0 0 8px">Расставьте строки в правильном порядке стрелками.</p><div class="seq">`;
+    h+=ui.seqOrder.map((orig,pos)=>`<div class="seqrow"><span class="n">${pos+1}</span><span class="t">${esc(q.lines[orig])}</span><span class="mv"><button data-action="seq-up" data-pos="${pos}" ${pos===0?'disabled':''} aria-label="Выше">${ic('up')}</button><button data-action="seq-down" data-pos="${pos}" ${pos===ui.seqOrder.length-1?'disabled':''} aria-label="Ниже">${ic('down')}</button></span></div>`).join('');
+    h+=`</div><div class="confirmrow"><button class="btn wide" data-action="confirm-seq">Ответить</button></div>`;
+  }
+  $('#qbox').innerHTML=h;
+  const wi=$('#writtenInput');
+  if(wi)wi.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();handlers['confirm-written']();}});
+}
+function setAnswer(val,advance){
+  session.answers[session.idx]=val;
+  saveSession();
+  if(advance){
+    if(session.idx<session.total-1){session.idx++;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}
+    else{ui.mapOpen=true;renderQuestion();toast('Это последний вопрос. Нажмите «Завершить тест».');}
+  }else renderQuestion();
+}
+function isCorrect(q,ans){
+  if(ans===undefined||ans===null)return false;
+  switch(q.type){
+    case 'single-answer-question':return ans===q.correctAnswer;
+    case 'multiple-answer-question':{
+      if(!Array.isArray(ans)||!Array.isArray(q.correctAnswer))return false;
+      const a=ans.slice().sort((x,y)=>x-y),b=q.correctAnswer.slice().sort((x,y)=>x-y);
+      return a.length===b.length&&a.every((v,i)=>v===b[i]);
+    }
+    case 'written-answer-question':return (q.correctAnswer||[]).some(c=>normText(c)===normText(ans));
+    case 'matching-question':{
+      if(!Array.isArray(ans)||!Array.isArray(q.correctAnswer))return false;
+      const v=a=>a.map(i=>q.optionsRight[i]).join('\u0001');
+      return v(ans)===v(q.correctAnswer);
+    }
+    case 'sequence-question':{
+      if(!Array.isArray(ans)||!Array.isArray(q.correctAnswer))return false;
+      const v=a=>a.map(i=>q.lines[i]).join('\u0001');
+      return v(ans)===v(q.correctAnswer);
+    }
+  }
+  return false;
+}
+function answerText(q,ans){
+  if(ans===undefined||ans===null)return '—';
+  switch(q.type){
+    case 'single-answer-question':return q.options[ans]??'—';
+    case 'multiple-answer-question':return ans.map(i=>q.options[i]).filter(x=>x!=null).join('; ')||'—';
+    case 'written-answer-question':return String(ans);
+    case 'matching-question':return q.optionsLeft.map((l,i)=>l+' → '+(q.optionsRight[ans[i]]??'—')).join('; ');
+    case 'sequence-question':return ans.map(i=>q.lines[i]).join(' → ');
+  }
+  return '—';
+}
+function correctText(q){
+  switch(q.type){
+    case 'single-answer-question':return q.correctAnswer!=null?(q.options[q.correctAnswer]??'—'):'не задан';
+    case 'multiple-answer-question':return (q.correctAnswer||[]).map(i=>q.options[i]).join('; ')||'не задан';
+    case 'written-answer-question':return (q.correctAnswer||[]).join(' / ')||'не задан';
+    case 'matching-question':return q.optionsLeft.map((l,i)=>l+' → '+(q.correctAnswer&&q.correctAnswer[i]!=null?q.optionsRight[q.correctAnswer[i]]:'—')).join('; ');
+    case 'sequence-question':return (q.correctAnswer||q.lines.map((_,i)=>i)).map((oi,k)=>(k+1)+'. '+q.lines[oi]).join('  ');
+  }
+  return '—';
+}
+function finishTest(auto){
+  if(!session)return;
+  stopTimer();
+  const results=session.items.map((it,k)=>{
+    const ans=session.answers[k];
+    const status=ans===undefined||ans===null?'blank':isCorrect(it.q,ans)?'correct':'wrong';
+    return {q:it.q,subjectId:it.subjectId,ans,status};
+  });
+  const correct=results.filter(r=>r.status==='correct').length;
+  const wrong=results.filter(r=>r.status==='wrong').length;
+  const blank=results.filter(r=>r.status==='blank').length;
+  let removed=0;
+  if(session.mode==='practice'){
+    const goodKeys=new Set(results.filter(r=>r.status==='correct').map(r=>mKey(r.subjectId,r.q.id)));
+    removed=mistakes.filter(m=>goodKeys.has(mKey(m.subjectId,m.question.id))).length;
+    mistakes=mistakes.filter(m=>!goodKeys.has(mKey(m.subjectId,m.question.id)));
+    results.filter(r=>r.status!=='correct').forEach(r=>{
+      const m=mistakes.find(x=>mKey(x.subjectId,x.question.id)===mKey(r.subjectId,r.q.id));
+      if(m)m.userAnswer=r.ans===undefined?null:r.ans;
+    });
+  }else{
+    results.filter(r=>r.status!=='correct').forEach(r=>{
+      const key=mKey(r.subjectId,r.q.id);
+      const ex=mistakes.find(x=>mKey(x.subjectId,x.question.id)===key);
+      if(ex){ex.userAnswer=r.ans===undefined?null:r.ans;ex.question=r.q;}
+      else mistakes.push({subjectId:r.subjectId,question:r.q,userAnswer:r.ans===undefined?null:r.ans});
+    });
+  }
+  saveMistakes();
+  ui.lastResult={title:session.title,mode:session.mode,arg:session.arg,total:session.total,correct,wrong,blank,results,auto,removed};
+  session=null;saveSession();
+  ui.seqOrder=null;ui.matchSel=null;
+  go('result');
+}
+
+/* ---------- regrade after question fix ---------- */
+function regradeResult(sid,qid,newQ){
+  const r=ui.lastResult;if(!r)return false;
+  const key=mKey(sid,qid);let changed=false;
+  r.results.forEach(x=>{
+    if(mKey(x.subjectId,x.q.id)!==key)return;
+    x.q=JSON.parse(JSON.stringify(newQ));
+    const st=x.ans===undefined||x.ans===null?'blank':isCorrect(x.q,x.ans)?'correct':'wrong';
+    if(st!==x.status)changed=true;
+    x.status=st;
+    const mi=mistakes.findIndex(m=>mKey(m.subjectId,m.question.id)===key);
+    if(st==='correct'){
+      if(mi>=0){mistakes.splice(mi,1);if(r.mode==='practice')r.removed++;}
+    }else if(mi>=0){
+      mistakes[mi].question=JSON.parse(JSON.stringify(x.q));
+      mistakes[mi].userAnswer=x.ans===undefined?null:x.ans;
+    }else{
+      mistakes.push({subjectId:x.subjectId,question:JSON.parse(JSON.stringify(x.q)),userAnswer:x.ans===undefined?null:x.ans});
+    }
+  });
+  r.correct=r.results.filter(x=>x.status==='correct').length;
+  r.wrong=r.results.filter(x=>x.status==='wrong').length;
+  r.blank=r.results.filter(x=>x.status==='blank').length;
+  saveMistakes();
+  return changed;
+}
+function refreshSessionQuestion(sid,qid,newQ){
+  if(!session)return;
+  const it=session.items[session.idx];
+  if(!it||mKey(it.subjectId,it.q.id)!==mKey(sid,qid))return;
+  it.q=JSON.parse(JSON.stringify(newQ));
+  const fresh=makeItem({q:it.q,subjectId:it.subjectId});
+  it.perm=fresh.perm;it.rperm=fresh.rperm;it.sperm=fresh.sperm;
+  delete session.answers[session.idx];
+  ui.seqOrder=null;ui.matchSel=null;ui.lock=false;
+  saveSession();
+}
+
+/* ---------- result ---------- */
+function vResult(){
+  const r=ui.lastResult;if(!r)return vHome();
+  const pct=r.total?Math.round(r.correct*100/r.total):0;
+  const pass=pct>=70;
+  const bad=r.results.map((x,k)=>({x,k})).filter(o=>o.x.status!=='correct');
+  let h=`<div class="panel res-hero">
+    <div class="small muted">${esc(r.title)}${r.auto?' · время вышло':''}</div>
+    <div class="res-pct ${pass?'ok':'bad'}">${pct}%</div>
+    <div class="res-verdict">${pass?'Зачёт':'Незачёт'} <span class="muted" style="font-weight:400">· порог 70%</span></div>
+    <div class="res-stats">
+      <div class="cell"><div class="num" style="color:var(--ok)">${r.correct}</div><div class="lbl">Верно</div></div>
+      <div class="cell"><div class="num" style="color:var(--bad)">${r.wrong}</div><div class="lbl">Ошибки</div></div>
+      <div class="cell"><div class="num">${r.blank}</div><div class="lbl">Без ответа</div></div>
+    </div>
+  </div>`;
+  if(r.mode==='practice'&&r.removed)h+=`<div class="banner blue" style="border-color:var(--ok-line);background:var(--ok-soft)">${ic('check')}<div class="grow">Убрано из ошибок: <b>${r.removed}</b>. Осталось: <b>${mistakes.length}</b></div></div>`;
+  h+=`<div class="savebar">`;
+  if(mistakes.length)h+=`<button class="btn" data-action="start-practice">${ic('play')} Проработать ошибки (${mistakes.length})</button>`;
+  h+=`<button class="btn soft" data-action="retry-test">${ic('shuffle')} Ещё раз</button><button class="btn ghost" data-action="nav" data-view="home">На главную</button></div>`;
+  if(bad.length){
+    h+=`<div class="sect"><h2>Разбор ошибок</h2><p class="small muted" style="margin:0 2px 8px">Если правильный ответ в вопросе задан неверно — нажмите «Исправить вопрос»: результат пересчитается, а ошибка исчезнет из списка.</p><div class="panel">`+bad.map(({x,k})=>`<div class="wrongitem">
+      <div class="qt">${esc(x.q.text)}</div>
+      ${x.status==='blank'?`<div class="ansline mut">Без ответа</div>`:`<div class="ansline bad">Ваш ответ: ${esc(answerText(x.q,x.ans))}</div>`}
+      <div class="ansline ok">Правильный ответ: ${esc(correctText(x.q))}</div>
+      <div class="rowline" style="margin-top:8px"><button class="btn sm ghost" data-action="result-fix" data-k="${k}">${ic('pencil')} Исправить вопрос</button></div>
+    </div>`).join('')+`</div></div>`;
+  }
+  return h;
+}
+
+/* ---------- import / export ---------- */
+async function handleImportText(text){
+  if(!text||!text.trim()){toast('Файл пустой');return;}
+  let raw;
+  try{raw=JSON.parse(text);}
+  catch(e){
+    openModal({title:'Не удалось прочитать JSON',body:`<p>Файл не содержит корректный JSON.</p><p class="small muted">${esc(e.message)}</p><p class="small muted">Подсказка: если внутри файла только слово «Загрузка...», значит страница сохранилась до загрузки данных — нужен исходный JSON-файл с вопросами.</p>`,actions:[{id:'ok',label:'Понятно',kind:''}]});
+    return;
+  }
+  const res=normalizeImport(raw);
+  if(res.error){openModal({title:'Неверный формат',body:`<p>${esc(res.error)}</p>`,actions:[{id:'ok',label:'Понятно',kind:''}]});return;}
+  const nSubj=res.data.subjects.length;
+  const nQ=res.data.subjects.reduce((n,s)=>n+s.questions.length,0);
+  if(!nSubj){toast('В файле нет предметов');return;}
+  const li=(arr,cls)=>arr.map(t=>`<div class="issue ${cls}">${esc(t)}</div>`).join('');
+  const issues=li(res.fixed,'fixed')+li(res.warns,'warn')+li(res.skipped.map(s=>'Пропущено: '+s),'warn');
+  const attention=res.warns.length+res.skipped.length;
+  const body=`<p>Предметов: <b>${nSubj}</b> · вопросов: <b>${nQ}</b>${res.fixed.length?' · автоисправлений: <b>'+res.fixed.length+'</b>':''}${attention?' · требует внимания: <b>'+attention+'</b>':''}</p>
+  ${issues?'<div class="issuelist">'+issues+'</div>':'<p class="small muted">Проблем не найдено.</p>'}
+  <label class="check" style="margin-top:8px"><input type="checkbox" id="mergeUpdate" checked> Заменять предметы с совпадающим id</label>`;
+  const r=await openModal({title:'Проверка файла',body,actions:[{id:'cancel',label:'Отмена'},{id:'merge',label:'Добавить',kind:'soft'},{id:'replace',label:'Заменить всё',kind:''}]});
+  if(r.id==='merge'){
+    const upd=r.mergeUpdate!==false;
+    let added=0,updated=0,skipped=0;
+    for(const s of res.data.subjects){
+      const i=data.subjects.findIndex(x=>String(x.id)===String(s.id));
+      if(i>=0){if(upd){data.subjects[i]=s;updated++;}else skipped++;}
+      else{data.subjects.push(s);added++;}
+    }
+    saveData();
+    toast('Добавлено: '+added+', обновлено: '+updated+(skipped?', пропущено: '+skipped:''));
+  }else if(r.id==='replace'){
+    data=res.data;saveData();toast('Данные заменены');
+  }else return;
+  if(attention)toast('Есть вопросы с проблемами — найдите их через «Проверить данные»');
+  render();
+}
+async function checkData(){
+  const res=normalizeImport(data);
+  if(res.error){toast(res.error);return;}
+  const li=(arr,cls)=>arr.map(t=>`<div class="issue ${cls}">${esc(t)}</div>`).join('');
+  const issues=li(res.fixed,'fixed')+li(res.warns,'warn')+li(res.skipped.map(s=>'Пропущено: '+s),'warn');
+  const n=res.fixed.length+res.warns.length+res.skipped.length;
+  const body=n?`<p>Найдено проблем и исправлений: <b>${n}</b></p><div class="issuelist">${issues}</div><p class="small muted">«Применить» внесёт автоисправления. Остальное поправьте вручную: Обзор → вопрос → Редактировать.</p>`:'<p>Проблем не найдено — структура и индексы ответов в порядке.</p>';
+  const actions=n?[{id:'cancel',label:'Закрыть'},{id:'ok',label:'Применить исправления',kind:''}]:[{id:'ok',label:'Отлично',kind:''}];
+  const r=await openModal({title:'Проверка данных',body,actions});
+  if(r.id==='ok'&&n){data=res.data;saveData();toast('Исправления применены');render();}
+}
+function doExport(){
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='accreditation-tests.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast('Файл скачан');
+}
+function loadDemo(){
+  const demo=JSON.parse(JSON.stringify(DEMO));
+  const i=data.subjects.findIndex(s=>String(s.id)===String(demo.subjects[0].id));
+  if(i>=0)data.subjects[i]=demo.subjects[0];else data.subjects.push(demo.subjects[0]);
+  saveData();toast('Демо-набор загружен');render();
+}
+
+/* ---------- advance helper ---------- */
+function advance(){
+  if(!session)return;
+  if(session.idx<session.total-1){session.idx++;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}
+  else{ui.mapOpen=true;renderQuestion();toast('Это последний вопрос. Нажмите «Завершить тест».');}
+}
+function matchMap(){
+  const it=session.items[session.idx];const L=it.q.optionsLeft.length;
+  const ans=session.answers[session.idx];
+  return Array.from({length:L},(_,k)=>Array.isArray(ans)&&Number.isInteger(ans[k])?ans[k]:null);
+}
+
+/* ---------- handlers ---------- */
+const handlers={
+  'nav':el=>{const v=el.dataset.view;if(v==='overview'){ui.ov.subject='all';ui.ov.type='all';ui.ov.search='';}go(v);},
+  'theme-cycle':()=>{settings.theme=settings.theme==='auto'?'light':settings.theme==='light'?'dark':'auto';saveSettings();applyTheme();if(ui.view==='data')render();},
+  'resume-session':()=>{if(session)go('test');},
+  'discard-session':async()=>{if(await confirmDlg('Сбросить тест?','Прогресс незавершённого теста будет удалён.','Сбросить',true)){session=null;saveSession();render();}},
+  'start-random':()=>startTest('random'),
+  'start-subject':el=>startTest('subject',el.dataset.id),
+  'start-practice':()=>startTest('practice'),
+  'retry-test':()=>{const r=ui.lastResult;if(r)startTest(r.mode,r.arg);},
+  'open-subject-overview':el=>{ui.ov.subject=el.dataset.id;ui.ov.type='all';ui.ov.search='';go('overview');},
+  'load-demo':loadDemo,
+  'ov-open':el=>{ui.ov.idx=Number(el.dataset.i);go('overview-detail');},
+  'ov-back':()=>go('overview'),
+  'ov-prev':()=>{if(ui.ov.idx>0){ui.ov.idx--;render();window.scrollTo(0,0);}},
+  'ov-next':()=>{if(ui.ov.idx<ui.ov.list.length-1){ui.ov.idx++;render();window.scrollTo(0,0);}},
+  'edit-question':el=>openEditor(el.dataset.sid,el.dataset.qid,ui.view),
+  'result-fix':el=>{const r=ui.lastResult;if(!r)return;const x=r.results[Number(el.dataset.k)];if(x)openEditor(x.subjectId,x.q.id,'result');},
+  'test-fix':()=>{if(!session)return;const it=session.items[session.idx];openEditor(it.subjectId,it.q.id,'test');},
+  'mistake-edit':el=>{const m=mistakes[Number(el.dataset.i)];if(m)openEditor(m.subjectId,m.question.id,'mistakes');},
+  'mistake-open':el=>{
+    const i=Number(el.dataset.i);
+    ui.ov.list=mistakes.map(m=>({s:subjectById(m.subjectId)||{id:m.subjectId,name:'Предмет удалён',questions:[]},q:m.question}));
+    ui.ov.idx=i;go('overview-detail');
+  },
+  'mistake-del':el=>{mistakes.splice(Number(el.dataset.i),1);saveMistakes();render();},
+  'mistakes-clear':async()=>{if(await confirmDlg('Очистить ошибки?','Все '+mistakes.length+' ошибок будут удалены из списка.','Очистить',true)){mistakes=[];saveMistakes();render();}},
+  'import-file':()=>$('#fileImport').click(),
+  'import-paste':()=>handleImportText($('#pasteJson')?$('#pasteJson').value:''),
+  'export':doExport,
+  'check-data':checkData,
+  'add-subject':async()=>{
+    const name=await promptDlg('Новый предмет','Название предмета');
+    if(name&&name.trim()){data.subjects.push({id:'s'+Date.now().toString(36),name:name.trim(),questions:[]});saveData();render();toast('Предмет добавлен');}
+  },
+  'rename-subject':async el=>{
+    const s=subjectById(el.dataset.sid);if(!s)return;
+    const name=await promptDlg('Переименовать предмет','Название',s.name);
+    if(name&&name.trim()){s.name=name.trim();saveData();render();}
+  },
+  'del-subject':async el=>{
+    const s=subjectById(el.dataset.sid);if(!s)return;
+    if(await confirmDlg('Удалить предмет?','«'+s.name+'» и все его вопросы ('+s.questions.length+') будут удалены. Ошибки по нему тоже.','Удалить',true)){
+      data.subjects=data.subjects.filter(x=>String(x.id)!==String(s.id));
+      mistakes=mistakes.filter(m=>String(m.subjectId)!==String(s.id));
+      saveData();saveMistakes();render();toast('Предмет удалён');
+    }
+  },
+  'add-question':el=>openEditor(el.dataset.sid,null,'data'),
+  'reset-all':async()=>{
+    if(await confirmDlg('Сбросить всё?','Предметы, ошибки, настройки и незавершённый тест будут удалены без возможности восстановления. Сначала сделайте экспорт, если данные нужны.','Сбросить всё',true)){
+      Object.values(LS).forEach(lsDel);
+      data={subjects:[]};mistakes=[];settings={theme:'auto',shuffleOptions:true,timerOn:true,randomCount:30};session=null;
+      applyTheme();go('home');toast('Все данные удалены');
+    }
+  },
+  /* editor */
+  'ed-cancel':()=>{const from=ui.edit?ui.edit.from:'data';ui.edit=null;go(from);},
+  'ed-save':edSave,
+  'ed-delete':async()=>{
+    const e=ui.edit;if(!e)return;
+    if(await confirmDlg('Удалить вопрос?','Вопрос №'+e.qid+' будет удалён из предмета.','Удалить',true)){
+      const s=subjectById(e.sid);
+      if(s)s.questions=s.questions.filter(q=>q.id!==e.qid);
+      mistakes=mistakes.filter(m=>mKey(m.subjectId,m.question.id)!==mKey(e.sid,e.qid));
+      saveData();saveMistakes();
+      const from=e.from;ui.edit=null;
+      if(from==='overview-detail'){ovCompute();ui.ov.idx=Math.min(ui.ov.idx,Math.max(0,ui.ov.list.length-1));go(ui.ov.list.length?'overview-detail':'overview');}
+      else if(from==='result'&&ui.lastResult){
+        const r=ui.lastResult;
+        r.results=r.results.filter(x=>mKey(x.subjectId,x.q.id)!==mKey(e.sid,e.qid));
+        r.total=r.results.length;
+        r.correct=r.results.filter(x=>x.status==='correct').length;
+        r.wrong=r.results.filter(x=>x.status==='wrong').length;
+        r.blank=r.results.filter(x=>x.status==='blank').length;
+        go('result');
+      }
+      else go(from==='mistakes'?'mistakes':'data');
+      toast('Вопрос удалён');
+    }
+  },
+  'ed-add-opt':()=>{ui.edit.draft.options.push('');edRefresh();},
+  'ed-del-opt':el=>{
+    const i=Number(el.dataset.i);const d=ui.edit.draft;
+    d.options.splice(i,1);
+    if(d.type==='single-answer-question'){if(d.correctAnswer===i)d.correctAnswer=null;else if(d.correctAnswer>i)d.correctAnswer--;}
+    else d.correctAnswer=d.correctAnswer.filter(x=>x!==i).map(x=>x>i?x-1:x);
+    edRefresh();
+  },
+  'ed-add-variant':()=>{ui.edit.draft.correctAnswer.push('');edRefresh();},
+  'ed-del-variant':el=>{ui.edit.draft.correctAnswer.splice(Number(el.dataset.i),1);edRefresh();},
+  'ed-add-left':()=>{const d=ui.edit.draft;d.optionsLeft.push('');d.correctAnswer.push(null);edRefresh();},
+  'ed-del-left':el=>{const i=Number(el.dataset.i);const d=ui.edit.draft;d.optionsLeft.splice(i,1);d.correctAnswer.splice(i,1);edRefresh();},
+  'ed-add-right':()=>{ui.edit.draft.optionsRight.push('');edRefresh();},
+  'ed-del-right':el=>{
+    const i=Number(el.dataset.i);const d=ui.edit.draft;
+    d.optionsRight.splice(i,1);
+    d.correctAnswer=d.correctAnswer.map(x=>x===i?null:x>i?x-1:x);
+    edRefresh();
+  },
+  'ed-seq-up':el=>{const i=Number(el.dataset.i);const l=ui.edit.draft.lines;if(i>0){[l[i-1],l[i]]=[l[i],l[i-1]];edRefresh();}},
+  'ed-seq-down':el=>{const i=Number(el.dataset.i);const l=ui.edit.draft.lines;if(i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];edRefresh();}},
+  'ed-add-line':()=>{ui.edit.draft.lines.push('');edRefresh();},
+  'ed-del-line':el=>{ui.edit.draft.lines.splice(Number(el.dataset.i),1);edRefresh();},
+  'ed-img-file':()=>$('#fileImage').click(),
+  'ed-img-del':()=>{delete ui.edit.draft.img;edRefresh();},
+  /* test */
+  'exit-test':()=>{go('home');toast('Тест сохранён — продолжить можно с главной');},
+  'finish-request':async()=>{
+    if(!session)return;
+    const blank=session.total-answeredCount();
+    const ok=await confirmDlg('Завершить тест?',blank?'Без ответа: '+blank+' из '+session.total+'. Они будут засчитаны как ошибки.':'Все вопросы отвечены. Показать результат?','Завершить');
+    if(ok)finishTest(false);
+  },
+  'map-toggle':()=>{ui.mapOpen=!ui.mapOpen;renderQuestion();},
+  'map-jump':el=>{session.idx=Number(el.dataset.k);ui.seqOrder=null;ui.matchSel=null;ui.mapOpen=false;saveSession();renderQuestion();window.scrollTo(0,0);},
+  'nav-prev':()=>{if(session&&session.idx>0){session.idx--;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}},
+  'nav-next':()=>{if(!session)return;if(session.idx<session.total-1){session.idx++;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}else{ui.mapOpen=true;renderQuestion();}},
+  'opt-single':el=>{
+    if(ui.lock||!session)return;
+    const it=session.items[session.idx];
+    const perm=it.perm||it.q.options.map((_,k)=>k);
+    const j=Number(el.dataset.j);if(j>=perm.length)return;
+    ui.lock=true;
+    session.answers[session.idx]=perm[j];saveSession();
+    const box=$('#qbox');
+    box.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+    const btn=box.querySelector('.opt[data-j="'+j+'"]');if(btn)btn.classList.add('sel');
+    setTimeout(()=>{ui.lock=false;advance();},240);
+  },
+  'opt-multi':el=>{
+    if(!session)return;
+    const it=session.items[session.idx];
+    const perm=it.perm||it.q.options.map((_,k)=>k);
+    const j=Number(el.dataset.j);if(j>=perm.length)return;
+    const orig=perm[j];
+    let sel=Array.isArray(session.answers[session.idx])?session.answers[session.idx].slice():[];
+    if(sel.includes(orig))sel=sel.filter(x=>x!==orig);else sel.push(orig);
+    if(sel.length)session.answers[session.idx]=sel.sort((a,b)=>a-b);else delete session.answers[session.idx];
+    saveSession();renderQuestion();
+  },
+  'confirm-multi':()=>{if(session&&Array.isArray(session.answers[session.idx])&&session.answers[session.idx].length)advance();},
+  'confirm-written':()=>{
+    if(!session)return;
+    const inp=$('#writtenInput');
+    const val=inp?inp.value.trim():'';
+    if(!val){toast('Введите ответ');return;}
+    session.answers[session.idx]=val;saveSession();advance();
+  },
+  'match-left':el=>{
+    if(!session)return;
+    const i=Number(el.dataset.i);
+    if(ui.matchSel===i){
+      const map=matchMap();map[i]=null;
+      if(map.some(v=>v!=null))session.answers[session.idx]=map;else delete session.answers[session.idx];
+      ui.matchSel=null;saveSession();renderQuestion();return;
+    }
+    ui.matchSel=i;renderQuestion();
+  },
+  'match-right':el=>{
+    if(!session)return;
+    if(ui.matchSel==null){toast('Сначала выберите элемент слева');return;}
+    const it=session.items[session.idx];
+    const rperm=it.rperm||it.q.optionsRight.map((_,k)=>k);
+    const orig=rperm[Number(el.dataset.j)];
+    const map=matchMap();
+    for(let k=0;k<map.length;k++)if(map[k]===orig)map[k]=null;
+    map[ui.matchSel]=orig;
+    session.answers[session.idx]=map;
+    ui.matchSel=null;saveSession();renderQuestion();
+  },
+  'match-reset':()=>{if(!session)return;delete session.answers[session.idx];ui.matchSel=null;saveSession();renderQuestion();},
+  'confirm-match':()=>{if(!session)return;const map=matchMap();if(map.every(v=>v!=null))advance();},
+  'seq-up':el=>{const p=Number(el.dataset.pos);if(ui.seqOrder&&p>0){[ui.seqOrder[p-1],ui.seqOrder[p]]=[ui.seqOrder[p],ui.seqOrder[p-1]];session.answers[session.idx]=ui.seqOrder.slice();saveSession();renderQuestion();}},
+  'seq-down':el=>{const p=Number(el.dataset.pos);if(ui.seqOrder&&p<ui.seqOrder.length-1){[ui.seqOrder[p+1],ui.seqOrder[p]]=[ui.seqOrder[p],ui.seqOrder[p+1]];session.answers[session.idx]=ui.seqOrder.slice();saveSession();renderQuestion();}},
+  'confirm-seq':()=>{if(session&&ui.seqOrder){session.answers[session.idx]=ui.seqOrder.slice();saveSession();advance();}},
+};
+
+/* ---------- global events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-action]');
+  if(!el)return;
+  const fn=handlers[el.dataset.action];
+  if(fn)fn(el,e);
+});
+document.addEventListener('input',e=>{
+  const b=e.target.closest('[data-bind]');
+  if(!b||!ui.edit)return;
+  const d=ui.edit.draft;const i=Number(b.dataset.i);
+  switch(b.dataset.bind){
+    case 'text':d.text=b.value;break;
+    case 'img':d.img=b.value;break;
+    case 'opt':d.options[i]=b.value;break;
+    case 'variant':d.correctAnswer[i]=b.value;break;
+    case 'left':d.optionsLeft[i]=b.value;break;
+    case 'right':d.optionsRight[i]=b.value;break;
+    case 'line':d.lines[i]=b.value;break;
+  }
+});
+document.addEventListener('change',e=>{
+  const c=e.target.closest('[data-change]');
+  if(!c)return;
+  const k=c.dataset.change;const i=Number(c.dataset.i);
+  if(k==='random-count'){settings.randomCount=c.value==='all'?'all':Number(c.value);saveSettings();if(ui.view==='home')render();}
+  else if(k==='timer-toggle'){settings.timerOn=c.checked;saveSettings();if(ui.view==='home')render();}
+  else if(k==='shuffle-toggle'){settings.shuffleOptions=c.checked;saveSettings();}
+  else if(k==='theme-select'){settings.theme=c.value;saveSettings();applyTheme();}
+  else if(k==='ed-correct'&&ui.edit){
+    const d=ui.edit.draft;
+    if(d.type==='single-answer-question')d.correctAnswer=i;
+    else{
+      const a=d.correctAnswer||[];
+      d.correctAnswer=a.includes(i)?a.filter(x=>x!==i):a.concat(i).sort((x,y)=>x-y);
+    }
+  }
+  else if(k==='ed-map'&&ui.edit){ui.edit.draft.correctAnswer[i]=c.value===''?null:Number(c.value);}
+  else if(k==='ed-type'&&ui.edit){
+    const d=ui.edit.draft;const t=c.value;
+    const base={id:d.id,type:t,text:d.text};if(d.img)base.img=d.img;
+    if(t==='single-answer-question'){base.options=['',''];base.correctAnswer=null;}
+    else if(t==='multiple-answer-question'){base.options=['',''];base.correctAnswer=[];}
+    else if(t==='written-answer-question'){base.correctAnswer=[''];}
+    else if(t==='matching-question'){base.optionsLeft=['',''];base.optionsRight=['',''];base.correctAnswer=[null,null];}
+    else if(t==='sequence-question'){base.lines=['',''];base.correctAnswer=[0,1];}
+    ui.edit.draft=base;edRefresh();
+  }
+});
+document.addEventListener('keydown',e=>{
+  if($('#modal').open)return;
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select')return;
+  if(ui.view==='test'&&session){
+    if(e.key==='ArrowLeft'){e.preventDefault();handlers['nav-prev']();}
+    else if(e.key==='ArrowRight'){e.preventDefault();handlers['nav-next']();}
+    else if(/^[1-9]$/.test(e.key)){
+      const j=Number(e.key)-1;const q=session.items[session.idx].q;
+      if(q.type==='single-answer-question'&&j<q.options.length)handlers['opt-single']({dataset:{j:String(j)}});
+      else if(q.type==='multiple-answer-question'&&j<q.options.length)handlers['opt-multi']({dataset:{j:String(j)}});
+    }
+    else if(e.key==='Enter'){const b=document.querySelector('#qbox .confirmrow .btn');if(b&&!b.disabled)b.click();}
+  }else if(ui.view==='overview-detail'){
+    if(e.key==='ArrowLeft')handlers['ov-prev']();
+    else if(e.key==='ArrowRight')handlers['ov-next']();
+  }
+});
+$('#fileImport').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return;
+  try{handleImportText(await f.text());}catch(err){toast('Не удалось прочитать файл');}
+});
+$('#fileImage').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f||!ui.edit)return;
+  const url=URL.createObjectURL(f);
+  const img=new Image();
+  img.onload=()=>{
+    const max=1024;
+    const scale=Math.min(1,max/Math.max(img.width,img.height));
+    if(f.size<120*1024&&scale===1){
+      const fr=new FileReader();
+      fr.onload=()=>{if(ui.edit){ui.edit.draft.img=fr.result;edRefresh();}};
+      fr.readAsDataURL(f);
+    }else{
+      const cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      try{
+        if(ui.edit){ui.edit.draft.img=cv.toDataURL('image/jpeg',0.85);edRefresh();toast('Изображение сжато для экономии места');}
+      }catch(err){toast('Не удалось обработать изображение');}
+    }
+    URL.revokeObjectURL(url);
+  };
+  img.onerror=()=>{toast('Не удалось прочитать изображение');URL.revokeObjectURL(url);};
+  img.src=url;
+});
+
+/* ---------- init ---------- */
+applyTheme();
+render();
+})();
+</script>
+<script>
+/* PWA: регистрация service worker (на file:// не работает — это нормально) */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
