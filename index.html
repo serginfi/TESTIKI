@@ -66,17 +66,41 @@ svg.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-wid
 /* layout */
 .wrap{max-width:780px;margin:0 auto;padding:16px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
 
-/* bottom tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
+/* tab bar (панель разделов) */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);transition:transform .22s ease}
 @media(min-width:820px){
   .wrap{padding-bottom:40px}
   .topnav{display:flex}
   .tabbar{display:none}
+  html[data-nav-pos="bottom"] .wrap{padding-bottom:calc(var(--nav-h) + 28px)}
+  html[data-nav-pos="bottom"] .tabbar{display:grid}
+  html[data-nav-pos="bottom"] .topnav{display:none}
+  html:not([data-nav-pos="bottom"])[data-nav-float="1"] .tabbar{display:none}
+}
+@media(max-width:819.98px){
+  html[data-nav-pos="top"] .wrap{padding-top:calc(var(--nav-h) + 16px);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  html[data-nav-pos="top"] .ttop{top:calc(var(--head-h) + var(--nav-h))}
+  html[data-nav-pos="top"][data-nav-float="1"] .ttop{top:calc(var(--head-h) + var(--nav-h) + 8px)}
+  html.nav-hidden[data-nav-pos="top"] .ttop{top:var(--head-h)}
 }
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:550;color:var(--muted);position:relative}
 .tabbar button.on{color:var(--brand)}
 .tabbar .bdg{position:absolute;top:6px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
 html[data-theme="dark"] .tabbar .bdg{color:#16090b}
+/* панель сверху */
+html[data-nav-pos="top"] .tabbar{top:var(--head-h);bottom:auto;height:var(--nav-h);padding-bottom:0;border-top:0;border-bottom:1px solid var(--line)}
+/* плавающая панель-«пилюля» */
+html[data-nav-float="1"] .tabbar{left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);height:auto;min-height:56px;padding:5px 6px;display:flex;align-items:center;justify-content:center;gap:2px;border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+html[data-nav-float="1"][data-nav-pos="top"] .tabbar{top:calc(var(--head-h) + 8px);bottom:auto}
+html[data-nav-float="1"] .tabbar button{min-width:48px;min-height:48px;padding:0;border-radius:999px;flex-direction:row}
+html[data-nav-float="1"] .tabbar button span:not(.bdg){display:none}
+html[data-nav-float="1"] .tabbar button.on{background:var(--brand-soft)}
+html[data-nav-float="1"] .tabbar .bdg{top:2px;left:auto;right:0}
+/* откреплённая панель прячется при прокрутке */
+html.nav-hidden[data-nav-pos="bottom"] .tabbar{transform:translateY(110%)}
+html.nav-hidden[data-nav-pos="top"] .tabbar{transform:translateY(calc(-100% - var(--head-h) - 20px))}
+html[data-nav-float="1"].nav-hidden[data-nav-pos="bottom"] .tabbar{transform:translate(-50%,140%)}
+html[data-nav-float="1"].nav-hidden[data-nav-pos="top"] .tabbar{transform:translate(-50%,calc(-100% - var(--head-h) - 20px))}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--r);background:var(--brand);color:var(--brand-ink);font-weight:600;font-size:15px;border:1px solid transparent}
@@ -93,6 +117,16 @@ html[data-theme="dark"] .tabbar .bdg{color:#16090b}
 .btn.wide{width:100%}
 .linkbtn{color:var(--brand);font-weight:550;font-size:14px;padding:6px 4px;border-radius:6px}
 .linkbtn:hover{text-decoration:underline}
+
+/* accent picker & segmented control */
+.accents{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.accentdot{width:30px;height:30px;border-radius:50%;background:var(--dot);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);flex:none;transition:transform .12s}
+.accentdot:hover{transform:scale(1.1)}
+.accentdot.on{border-color:var(--surface);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--dot)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface2);flex:none}
+.segbtn{min-height:40px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center}
+.segbtn+.segbtn{border-left:1px solid var(--line)}
+.segbtn.on{background:var(--brand);color:var(--brand-ink)}
 
 /* generic surfaces */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px}
@@ -376,6 +410,16 @@ const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f
 const LETTERS='АБВГДЕЖЗИКЛМНОПРСТУФ';
 const TYPES={'single-answer-question':'Один ответ','multiple-answer-question':'Несколько ответов','written-answer-question':'Текстовый ответ','matching-question':'Сопоставление','sequence-question':'Последовательность'};
 const TYPE_SHORT={'single-answer-question':'Один ответ','multiple-answer-question':'Несколько','written-answer-question':'Текст','matching-question':'Пары','sequence-question':'Порядок'};
+const ACCENTS=[
+  {id:'blue',name:'Синий',light:{brand:'#0b5cd7',ink:'#ffffff',soft:'#e7effc',line:'#b9d0f4'},dark:{brand:'#5b93f5',ink:'#0c1424',soft:'#1c2942',line:'#31456e'}},
+  {id:'green',name:'Зелёный',light:{brand:'#12805c',ink:'#ffffff',soft:'#e3f3ec',line:'#b9dfd0'},dark:{brand:'#4ecf9a',ink:'#08140e',soft:'#143025',line:'#2b5c46'}},
+  {id:'red',name:'Красный',light:{brand:'#c62f3a',ink:'#ffffff',soft:'#fbe8ea',line:'#efc3c7'},dark:{brand:'#f07a85',ink:'#1b0a0c',soft:'#3a1a1e',line:'#6e3037'}},
+  {id:'orange',name:'Оранжевый',light:{brand:'#b45f06',ink:'#ffffff',soft:'#fcf0e2',line:'#f0d0ab'},dark:{brand:'#f0a44a',ink:'#1c1206',soft:'#35240e',line:'#6b4a1e'}},
+  {id:'purple',name:'Фиолетовый',light:{brand:'#7a3fd1',ink:'#ffffff',soft:'#f0eafc',line:'#d5c2f2'},dark:{brand:'#a97df0',ink:'#140b1f',soft:'#271a3d',line:'#4b3574'}},
+  {id:'pink',name:'Розовый',light:{brand:'#c92f7a',ink:'#ffffff',soft:'#fce9f1',line:'#f0c1d7'},dark:{brand:'#ef6fa8',ink:'#1e0a12',soft:'#3a1626',line:'#6e2f4a'}},
+  {id:'teal',name:'Бирюзовый',light:{brand:'#087f88',ink:'#ffffff',soft:'#e2f5f6',line:'#b7e0e3'},dark:{brand:'#4ecbd4',ink:'#08181a',soft:'#123236',line:'#2a5c60'}},
+  {id:'graphite',name:'Графит',light:{brand:'#3f4753',ink:'#ffffff',soft:'#eef0f3',line:'#d3d8e0'},dark:{brand:'#a9b3c2',ink:'#10141a',soft:'#252b35',line:'#454e5c'}}
+];
 const fmtTime=ms=>{const s=Math.max(0,Math.ceil(ms/1000));const m=Math.floor(s/60);const ss=s%60;return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss;};
 
 /* ---------- storage & state ---------- */
@@ -387,7 +431,7 @@ let data=lsGet(LS.data,{subjects:[]});
 if(!data||!Array.isArray(data.subjects))data={subjects:[]};
 let mistakes=lsGet(LS.mistakes,[]);
 if(!Array.isArray(mistakes))mistakes=[];
-let settings=Object.assign({theme:'auto',shuffleOptions:true,timerOn:true,randomCount:30},lsGet(LS.settings,{}));
+let settings=Object.assign({theme:'auto',shuffleOptions:true,timerOn:true,randomCount:30,accent:'blue',navPos:'auto',navPinned:true,navFloat:false},lsGet(LS.settings,{}));
 let session=lsGet(LS.session,null);
 const ui={view:'home',ov:{search:'',subject:'all',type:'all',list:[],shown:60,idx:0},edit:null,lastResult:null,mapOpen:false,lock:false,timerId:null,seqOrder:null,matchSel:null,observer:null};
 const saveData=()=>lsSet(LS.data,data);
@@ -401,12 +445,29 @@ const mKey=(sid,qid)=>String(sid)+'::'+qid;
 /* ---------- theme ---------- */
 const mq=matchMedia('(prefers-color-scheme: dark)');
 const resolvedTheme=()=>settings.theme==='auto'?(mq.matches?'dark':'light'):settings.theme;
+function applyAccent(){
+  const a=ACCENTS.find(x=>x.id===settings.accent)||ACCENTS[0];
+  const pal=resolvedTheme()==='dark'?a.dark:a.light;
+  const st=document.documentElement.style;
+  st.setProperty('--brand',pal.brand);
+  st.setProperty('--brand-ink',pal.ink);
+  st.setProperty('--brand-soft',pal.soft);
+  st.setProperty('--brand-line',pal.line);
+}
+function applyNavSettings(){
+  const root=document.documentElement;
+  root.dataset.navPos=['auto','bottom','top'].includes(settings.navPos)?settings.navPos:'auto';
+  root.dataset.navPin=settings.navPinned?'1':'0';
+  root.dataset.navFloat=settings.navFloat?'1':'0';
+  if(settings.navPinned)root.classList.remove('nav-hidden');
+}
 function applyTheme(){
   const t=resolvedTheme();
   document.documentElement.dataset.theme=t;
   $('#metaTheme').content=t==='dark'?'#111318':'#f2f3f5';
   $('#themeBtn').innerHTML=ic(settings.theme==='auto'?'auto':settings.theme==='dark'?'moon':'sun');
   $('#themeBtn').title='Тема: '+(settings.theme==='auto'?'как в системе':settings.theme==='dark'?'тёмная':'светлая')+' (нажмите для смены)';
+  applyAccent();
 }
 mq.addEventListener('change',()=>{if(settings.theme==='auto')applyTheme();});
 
@@ -718,6 +779,12 @@ function vData(){
     <div class="drow"><div class="grow"><div class="dt">Тема оформления</div></div><select data-change="theme-select" style="height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px"><option value="auto" ${settings.theme==='auto'?'selected':''}>Как в системе</option><option value="light" ${settings.theme==='light'?'selected':''}>Светлая</option><option value="dark" ${settings.theme==='dark'?'selected':''}>Тёмная</option></select></div>
     <div class="drow"><div class="grow"><div class="dt">Перемешивать варианты ответов</div><div class="dd">В тестах с одним или несколькими ответами</div></div><label class="check"><input type="checkbox" data-change="shuffle-toggle" ${settings.shuffleOptions?'checked':''}></label></div>
     <div class="drow"><div class="grow"><div class="dt">Таймер в тестах</div><div class="dd">1 минута на вопрос, как в старом приложении</div></div><label class="check"><input type="checkbox" data-change="timer-toggle" ${settings.timerOn?'checked':''}></label></div>
+    <div class="drow"><div class="grow"><div class="dt">Акцентный цвет</div><div class="dd">Кнопки, ссылки и выделение</div></div><div class="accents" role="radiogroup" aria-label="Акцентный цвет">${ACCENTS.map(a=>`<button class="accentdot ${settings.accent===a.id?'on':''}" data-action="set-accent" data-id="${a.id}" style="--dot:${a.light.brand}" title="${esc(a.name)}" aria-label="${esc(a.name)}" aria-pressed="${settings.accent===a.id}"></button>`).join('')}</div></div>
+  </div></div>
+  <div class="sect"><h2>Панель разделов</h2><div class="panel">
+    <div class="drow"><div class="grow"><div class="dt">Расположение</div><div class="dd">Где показывать панель с разделами</div></div><div class="seg" role="radiogroup" aria-label="Расположение панели"><button class="segbtn ${settings.navPos!=='bottom'&&settings.navPos!=='top'?'on':''}" data-action="set-nav-pos" data-pos="auto" aria-pressed="${settings.navPos!=='bottom'&&settings.navPos!=='top'}">Авто</button><button class="segbtn ${settings.navPos==='bottom'?'on':''}" data-action="set-nav-pos" data-pos="bottom" aria-pressed="${settings.navPos==='bottom'}">Снизу</button><button class="segbtn ${settings.navPos==='top'?'on':''}" data-action="set-nav-pos" data-pos="top" aria-pressed="${settings.navPos==='top'}">Сверху</button></div></div>
+    <div class="drow"><div class="grow"><div class="dt">Закрепление панели</div><div class="dd">Если открепить — панель будет скрываться при прокрутке вниз</div></div><label class="check"><input type="checkbox" data-change="nav-pin-toggle" ${settings.navPinned?'checked':''}></label></div>
+    <div class="drow"><div class="grow"><div class="dt">Плавающая панель</div><div class="dd">Компактная панель-«пилюля», как кнопки листания</div></div><label class="check"><input type="checkbox" data-change="nav-float-toggle" ${settings.navFloat?'checked':''}></label></div>
   </div></div>
   <div class="sect"><h2>Хранилище</h2><div class="panel">
     <div class="drow" style="display:block"><div class="rowline"><div class="grow"><div class="dt">Занято: ${kb} КБ из ~5 МБ</div><div class="dd">Данные хранятся только в этом браузере. Делайте экспорт перед очисткой браузера или переносом на другое устройство.</div></div></div><div class="storagebar"><div style="width:${pct.toFixed(1)}%"></div></div></div>
@@ -936,7 +1003,7 @@ function renderQuestion(){
   if(q.type==='single-answer-question'){
     const perm=it.perm||q.options.map((_,k)=>k);
     h+=perm.map((orig,j)=>`<button class="opt ${ans===orig?'sel':''}" data-action="opt-single" data-j="${j}"><span class="key">${LETTERS[j]||j+1}</span><span class="grow">${esc(q.options[orig])}</span></button>`).join('');
-    h+=`<p class="whint">Нажмите вариант — ответ сохранится, и откроется следующий вопрос.</p>`;
+    h+=`<p class="whint">Выберите вариант и нажмите «Ответить» — до этого ответ можно изменить.</p><div class="confirmrow"><button class="btn wide" data-action="confirm-single" ${ans!=null?'':'disabled'}>Ответить</button></div>`;
   }else if(q.type==='multiple-answer-question'){
     const perm=it.perm||q.options.map((_,k)=>k);
     const sel=Array.isArray(ans)?ans:[];
@@ -1354,6 +1421,8 @@ function matchMap(){
 const handlers={
   'nav':el=>{const v=el.dataset.view;if(v==='overview'){ui.ov.subject='all';ui.ov.type='all';ui.ov.search='';}go(v);},
   'theme-cycle':()=>{settings.theme=settings.theme==='auto'?'light':settings.theme==='light'?'dark':'auto';saveSettings();applyTheme();if(ui.view==='data')render();},
+  'set-accent':el=>{settings.accent=el.dataset.id;saveSettings();applyTheme();if(ui.view==='data')render();},
+  'set-nav-pos':el=>{settings.navPos=['auto','bottom','top'].includes(el.dataset.pos)?el.dataset.pos:'auto';saveSettings();applyNavSettings();if(ui.view==='data')render();},
   'resume-session':()=>{if(session)go('test');},
   'discard-session':async()=>{if(await confirmDlg('Сбросить тест?','Прогресс незавершённого теста будет удалён.','Сбросить',true)){session=null;saveSession();render();}},
   'start-random':()=>startTest('random'),
@@ -1402,8 +1471,8 @@ const handlers={
   'reset-all':async()=>{
     if(await confirmDlg('Сбросить всё?','Предметы, ошибки, настройки и незавершённый тест будут удалены без возможности восстановления. Сначала сделайте экспорт, если данные нужны.','Сбросить всё',true)){
       Object.values(LS).forEach(lsDel);
-      data={subjects:[]};mistakes=[];settings={theme:'auto',shuffleOptions:true,timerOn:true,randomCount:30};session=null;
-      applyTheme();go('home');toast('Все данные удалены');
+      data={subjects:[]};mistakes=[];settings={theme:'auto',shuffleOptions:true,timerOn:true,randomCount:30,accent:'blue',navPos:'auto',navPinned:true,navFloat:false};session=null;
+      applyTheme();applyNavSettings();go('home');toast('Все данные удалены');
     }
   },
   /* editor */
@@ -1469,17 +1538,13 @@ const handlers={
   'nav-prev':()=>{if(session&&session.idx>0){session.idx--;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}},
   'nav-next':()=>{if(!session)return;if(session.idx<session.total-1){session.idx++;ui.seqOrder=null;ui.matchSel=null;saveSession();renderQuestion();window.scrollTo(0,0);}else{ui.mapOpen=true;renderQuestion();}},
   'opt-single':el=>{
-    if(ui.lock||!session)return;
+    if(!session)return;
     const it=session.items[session.idx];
     const perm=it.perm||it.q.options.map((_,k)=>k);
     const j=Number(el.dataset.j);if(j>=perm.length)return;
-    ui.lock=true;
-    session.answers[session.idx]=perm[j];saveSession();
-    const box=$('#qbox');
-    box.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
-    const btn=box.querySelector('.opt[data-j="'+j+'"]');if(btn)btn.classList.add('sel');
-    setTimeout(()=>{ui.lock=false;advance();},240);
+    session.answers[session.idx]=perm[j];saveSession();renderQuestion();
   },
+  'confirm-single':()=>{if(session&&session.answers[session.idx]!=null)advance();},
   'opt-multi':el=>{
     if(!session)return;
     const it=session.items[session.idx];
@@ -1572,6 +1637,8 @@ document.addEventListener('change',e=>{
   else if(k==='timer-toggle'){settings.timerOn=c.checked;saveSettings();if(ui.view==='home')render();}
   else if(k==='shuffle-toggle'){settings.shuffleOptions=c.checked;saveSettings();}
   else if(k==='theme-select'){settings.theme=c.value;saveSettings();applyTheme();}
+  else if(k==='nav-pin-toggle'){settings.navPinned=c.checked;saveSettings();applyNavSettings();}
+  else if(k==='nav-float-toggle'){settings.navFloat=c.checked;saveSettings();applyNavSettings();}
   else if(k==='ed-correct'&&ui.edit){
     const d=ui.edit.draft;
     if(d.type==='single-answer-question')d.correctAnswer=i;
@@ -1642,7 +1709,17 @@ $('#fileImage').addEventListener('change',e=>{
 });
 
 /* ---------- init ---------- */
+let navLastY=0;
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY||window.pageYOffset||0;
+  const delta=y-navLastY;navLastY=y;
+  if(settings.navPinned){document.documentElement.classList.remove('nav-hidden');return;}
+  if(y<10){document.documentElement.classList.remove('nav-hidden');return;}
+  if(delta>6)document.documentElement.classList.add('nav-hidden');
+  else if(delta<-6)document.documentElement.classList.remove('nav-hidden');
+},{passive:true});
 applyTheme();
+applyNavSettings();
 render();
 })();
 </script>
