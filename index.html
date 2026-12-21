@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="ПДД">
+<meta name="apple-mobile-web-app-title" content="АК">
 <style>
 :root{
   --bg:#f2f3f5; --surface:#ffffff; --surface2:#f6f7f9;
@@ -329,7 +329,7 @@ h1.vt{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}
 
 <header class="head">
   <div class="mark" aria-hidden="true">П</div>
-  <div class="name">Аккредитация ПДД</div>
+  <div class="name">Аккредитация</div>
   <div class="spacer"></div>
   <nav class="topnav" id="topnav" aria-label="Разделы"></nav>
   <button class="iconbtn" id="themeBtn" data-action="theme-cycle" title="Тема оформления" aria-label="Переключить тему"></button>
@@ -501,20 +501,6 @@ function normalizeImport(raw){
   return {data:out,fixed,warns,skipped};
 }
 
-/* ---------- demo data ---------- */
-const DEMO={subjects:[{id:'demo-pdd',name:'ПДД — демо-набор',questions:[
-{id:1,type:'single-answer-question',text:'Что означает мигающий зелёный сигнал светофора?',options:['Разрешает движение и информирует, что скоро включится жёлтый сигнал','Запрещает движение','Светофор неисправен'],correctAnswer:0},
-{id:2,type:'single-answer-question',text:'С какой максимальной скоростью разрешено движение легковому автомобилю в населённом пункте (если знаки не устанавливают иное)?',options:['50 км/ч','60 км/ч','70 км/ч','80 км/ч'],correctAnswer:1},
-{id:3,type:'single-answer-question',text:'Разрешён ли обгон на пешеходном переходе?',options:['Разрешён','Запрещён','Разрешён, если на переходе нет пешеходов'],correctAnswer:1},
-{id:4,type:'single-answer-question',text:'Что означает поднятая вверх рука регулировщика?',options:['Движение запрещено всем участникам движения','Разрешено движение только направо','Внимание, приготовиться к движению'],correctAnswer:0},
-{id:5,type:'multiple-answer-question',text:'В каких местах остановка запрещена?',options:['На трамвайных путях','Ближе 5 м перед пешеходным переходом','На правой обочине дороги','Там, где между сплошной линией разметки и транспортным средством остаётся менее 3 м'],correctAnswer:[0,1,3]},
-{id:6,type:'multiple-answer-question',text:'Где запрещается движение задним ходом?',options:['На перекрёстках','На пешеходных переходах','На дорогах с односторонним движением','В тоннелях'],correctAnswer:[0,1,3]},
-{id:7,type:'written-answer-question',text:'Какова максимальная разрешённая скорость легкового автомобиля на автомагистрали? Ответьте числом в км/ч.',correctAnswer:['110','110 км/ч']},
-{id:8,type:'matching-question',text:'Установите соответствие между сигналом светофора и его значением.',optionsLeft:['Красный','Жёлтый мигающий','Зелёный мигающий'],optionsRight:['Движение запрещено','Перекрёсток нерегулируемый','Скоро включится жёлтый'],correctAnswer:[0,1,2]},
-{id:9,type:'matching-question',text:'Сопоставьте знак и его значение.',optionsLeft:['2.1 «Главная дорога»','2.4 «Уступите дорогу»','3.24 «Ограничение максимальной скорости»'],optionsRight:['Преимущество на нерегулируемом пересечении','Нужно уступить дорогу транспорту на пересекаемой дороге','Запрещено превышать указанную скорость'],correctAnswer:[0,1,2]},
-{id:10,type:'sequence-question',text:'Расположите сигналы светофора в порядке их включения в стандартном цикле.',lines:['Красный','Красный и жёлтый одновременно','Зелёный','Зелёный мигающий','Жёлтый'],correctAnswer:[0,1,2,3,4]},
-{id:11,type:'sequence-question',text:'Расположите зоны по возрастанию максимально разрешённой скорости.',lines:['Жилая зона — 20 км/ч','Населённый пункт — 60 км/ч','Автомагистраль — 110 км/ч'],correctAnswer:[0,1,2]}
-]}]};
 
 /* ---------- navigation ---------- */
 const NAV=[{id:'home',label:'Тесты',icon:'home'},{id:'overview',label:'Обзор',icon:'list'},{id:'mistakes',label:'Ошибки',icon:'xcirc'},{id:'data',label:'Данные',icon:'db'}];
@@ -567,7 +553,7 @@ function vHome(){
   </div></div>`;
   h+=`<div class="sect"><h2>Предметы</h2>`;
   if(!data.subjects.length){
-    h+=`<div class="panel empty">${ic('db')}<h3>Пока нет вопросов</h3><p>Импортируйте файл с вопросами (.txt или .json) — тот же самый, что вы использовали в старом приложении. Или загрузите небольшой демо-набор по ПДД, чтобы посмотреть, как всё работает.</p><div class="btnrow"><button class="btn" data-action="nav" data-view="data">${ic('upload')} Импортировать файл</button><button class="btn ghost" data-action="load-demo">Загрузить демо-набор</button></div></div>`;
+    h+=`<div class="panel empty">${ic('db')}<h3>Пока нет вопросов</h3><p>Импортируйте файл с вопросами (.txt или .json) — тот же самый, что вы использовали в старом приложении.</p><div class="btnrow"><button class="btn" data-action="nav" data-view="data">${ic('upload')} Импортировать файл</button><button class="btn ghost" data-action="load-demo">Загрузить демо-набор</button></div></div>`;
   }else{
     h+=`<div class="panel slist">`+data.subjects.map(s=>`<div class="srow">
       <button class="main" data-action="open-subject-overview" data-id="${esc(s.id)}" title="Открыть обзор предмета"><div class="sname">${esc(s.name)}</div><div class="scount">${s.questions.length} ${plural(s.questions.length,'вопрос','вопроса','вопросов')}</div></button>
@@ -711,7 +697,6 @@ function vData(){
   </div></div>
   <div class="sect"><h2>Хранилище</h2><div class="panel">
     <div class="drow" style="display:block"><div class="rowline"><div class="grow"><div class="dt">Занято: ${kb} КБ из ~5 МБ</div><div class="dd">Данные хранятся только в этом браузере. Делайте экспорт перед очисткой браузера или переносом на другое устройство.</div></div></div><div class="storagebar"><div style="width:${pct.toFixed(1)}%"></div></div></div>
-    <div class="drow">${ic('db')}<div class="grow"><div class="dt">Демо-набор ПДД</div><div class="dd">11 вопросов всех типов, чтобы попробовать тренажёр</div></div><button class="btn sm soft" data-action="load-demo">Загрузить</button></div>
     <div class="drow">${ic('alert')}<div class="grow"><div class="dt" style="color:var(--bad)">Сбросить всё</div><div class="dd">Удалит предметы, ошибки, настройки и незавершённый тест</div></div><button class="btn sm dghost" data-action="reset-all">Сбросить</button></div>
   </div></div>`;
 }
