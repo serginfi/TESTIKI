@@ -7,14 +7,14 @@
 <meta name="description" content="Тренажёр для подготовки к аккредитации: тесты по предметам, случайный экзамен, обзор вопросов, работа над ошибками. Работает офлайн, данные хранятся на устройстве.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="metaTheme" content="#f2f3f5">
-<title>Аккредитация — тренажёр</title>
+<title>Аккредитация ПДД — тренажёр</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cd7'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='19' font-weight='700' fill='%23fff' text-anchor='middle'%3EП%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="АК">
+<meta name="apple-mobile-web-app-title" content="ПДД">
 <style>
 :root{
   --bg:#f2f3f5; --surface:#ffffff; --surface2:#f6f7f9;
@@ -294,6 +294,18 @@ dialog::backdrop{background:rgba(10,12,16,.45)}
 
 .backrow{display:flex;align-items:center;gap:6px;margin-bottom:12px}
 .backrow .linkbtn{display:inline-flex;align-items:center;gap:4px}
+/* листание вопросов в обзоре: мобильный — пилюля снизу по центру, десктоп — стрелки сверху */
+.ovtopnav{display:contents}
+.ovtopnav .iconbtn:disabled{opacity:.35}
+.ovpager{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 10px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 8px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.ovpbtn{width:48px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--brand);background:var(--brand-soft)}
+.ovpbtn:not(:disabled):hover{background:var(--brand-line)}
+.ovpbtn:disabled{opacity:.35}
+.ovpbtn .ic{width:20px;height:20px}
+.ovpcount{min-width:64px;text-align:center;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ovpager-space{height:66px}
+@media(max-width:819.98px){.ovtopnav{display:none}}
+@media(min-width:820px){.ovpager,.ovpager-space{display:none}}
 h1.vt{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}
 .divider{height:1px;background:var(--line2);margin:14px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -329,7 +341,7 @@ h1.vt{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}
 
 <header class="head">
   <div class="mark" aria-hidden="true">П</div>
-  <div class="name">Аккредитация</div>
+  <div class="name">Аккредитация ПДД</div>
   <div class="spacer"></div>
   <nav class="topnav" id="topnav" aria-label="Разделы"></nav>
   <button class="iconbtn" id="themeBtn" data-action="theme-cycle" title="Тема оформления" aria-label="Переключить тему"></button>
@@ -501,10 +513,24 @@ function normalizeImport(raw){
   return {data:out,fixed,warns,skipped};
 }
 
+/* ---------- demo data ---------- */
+const DEMO={subjects:[{id:'demo-pdd',name:'ПДД — демо-набор',questions:[
+{id:1,type:'single-answer-question',text:'Что означает мигающий зелёный сигнал светофора?',options:['Разрешает движение и информирует, что скоро включится жёлтый сигнал','Запрещает движение','Светофор неисправен'],correctAnswer:0},
+{id:2,type:'single-answer-question',text:'С какой максимальной скоростью разрешено движение легковому автомобилю в населённом пункте (если знаки не устанавливают иное)?',options:['50 км/ч','60 км/ч','70 км/ч','80 км/ч'],correctAnswer:1},
+{id:3,type:'single-answer-question',text:'Разрешён ли обгон на пешеходном переходе?',options:['Разрешён','Запрещён','Разрешён, если на переходе нет пешеходов'],correctAnswer:1},
+{id:4,type:'single-answer-question',text:'Что означает поднятая вверх рука регулировщика?',options:['Движение запрещено всем участникам движения','Разрешено движение только направо','Внимание, приготовиться к движению'],correctAnswer:0},
+{id:5,type:'multiple-answer-question',text:'В каких местах остановка запрещена?',options:['На трамвайных путях','Ближе 5 м перед пешеходным переходом','На правой обочине дороги','Там, где между сплошной линией разметки и транспортным средством остаётся менее 3 м'],correctAnswer:[0,1,3]},
+{id:6,type:'multiple-answer-question',text:'Где запрещается движение задним ходом?',options:['На перекрёстках','На пешеходных переходах','На дорогах с односторонним движением','В тоннелях'],correctAnswer:[0,1,3]},
+{id:7,type:'written-answer-question',text:'Какова максимальная разрешённая скорость легкового автомобиля на автомагистрали? Ответьте числом в км/ч.',correctAnswer:['110','110 км/ч']},
+{id:8,type:'matching-question',text:'Установите соответствие между сигналом светофора и его значением.',optionsLeft:['Красный','Жёлтый мигающий','Зелёный мигающий'],optionsRight:['Движение запрещено','Перекрёсток нерегулируемый','Скоро включится жёлтый'],correctAnswer:[0,1,2]},
+{id:9,type:'matching-question',text:'Сопоставьте знак и его значение.',optionsLeft:['2.1 «Главная дорога»','2.4 «Уступите дорогу»','3.24 «Ограничение максимальной скорости»'],optionsRight:['Преимущество на нерегулируемом пересечении','Нужно уступить дорогу транспорту на пересекаемой дороге','Запрещено превышать указанную скорость'],correctAnswer:[0,1,2]},
+{id:10,type:'sequence-question',text:'Расположите сигналы светофора в порядке их включения в стандартном цикле.',lines:['Красный','Красный и жёлтый одновременно','Зелёный','Зелёный мигающий','Жёлтый'],correctAnswer:[0,1,2,3,4]},
+{id:11,type:'sequence-question',text:'Расположите зоны по возрастанию максимально разрешённой скорости.',lines:['Жилая зона — 20 км/ч','Населённый пункт — 60 км/ч','Автомагистраль — 110 км/ч'],correctAnswer:[0,1,2]}
+]}]};
 
 /* ---------- navigation ---------- */
 const NAV=[{id:'home',label:'Тесты',icon:'home'},{id:'overview',label:'Обзор',icon:'list'},{id:'mistakes',label:'Ошибки',icon:'xcirc'},{id:'data',label:'Данные',icon:'db'}];
-const viewSection=v=>v==='overview-detail'?'overview':(v==='test'||v==='result')?'home':v==='editor'?(ui.edit&&ui.edit.from==='overview-detail'?'overview':'data'):v;
+const viewSection=v=>v==='overview-detail'?'overview':(v==='test'||v==='result')?'home':v==='editor'?(ui.edit?(ui.edit.from==='overview-detail'?'overview':ui.edit.from==='mistakes'?'mistakes':(ui.edit.from==='test'||ui.edit.from==='result')?'home':'data'):'data'):v;
 function renderNav(){
   const sec=viewSection(ui.view);
   $('#tabbar').innerHTML=NAV.map(n=>`<button data-action="nav" data-view="${n.id}" class="${sec===n.id?'on':''}" aria-label="${n.label}">${ic(n.icon)}<span>${n.label}</span>${n.id==='mistakes'&&mistakes.length?`<span class="bdg">${mistakes.length>99?'99+':mistakes.length}</span>`:''}</button>`).join('');
@@ -553,7 +579,7 @@ function vHome(){
   </div></div>`;
   h+=`<div class="sect"><h2>Предметы</h2>`;
   if(!data.subjects.length){
-    h+=`<div class="panel empty">${ic('db')}<h3>Пока нет вопросов</h3><p>Импортируйте файл с вопросами (.txt или .json) — тот же самый, что вы использовали в старом приложении.</p><div class="btnrow"><button class="btn" data-action="nav" data-view="data">${ic('upload')} Импортировать файл</button><button class="btn ghost" data-action="load-demo">Загрузить демо-набор</button></div></div>`;
+    h+=`<div class="panel empty">${ic('db')}<h3>Пока нет вопросов</h3><p>Импортируйте файл с вопросами (.txt или .json) — тот же самый, что вы использовали в старом приложении. Или загрузите небольшой демо-набор по ПДД, чтобы посмотреть, как всё работает.</p><div class="btnrow"><button class="btn" data-action="nav" data-view="data">${ic('upload')} Импортировать файл</button><button class="btn ghost" data-action="load-demo">Загрузить демо-набор</button></div></div>`;
   }else{
     h+=`<div class="panel slist">`+data.subjects.map(s=>`<div class="srow">
       <button class="main" data-action="open-subject-overview" data-id="${esc(s.id)}" title="Открыть обзор предмета"><div class="sname">${esc(s.name)}</div><div class="scount">${s.questions.length} ${plural(s.questions.length,'вопрос','вопроса','вопросов')}</div></button>
@@ -647,12 +673,13 @@ function vOverviewDetail(){
   const f=ui.ov;const it=f.list[f.idx];
   if(!it)return vOverview();
   const q=it.q;
-  return `<div class="backrow"><button class="linkbtn" data-action="ov-back">${ic('left')} Обзор</button><span class="grow"></span><span class="small muted">${f.idx+1} / ${f.list.length}</span><button class="iconbtn" data-action="ov-prev" title="Предыдущий">${ic('left')}</button><button class="iconbtn" data-action="ov-next" title="Следующий">${ic('right')}</button></div>
+  return `<div class="backrow"><button class="linkbtn" data-action="ov-back">${ic('left')} Обзор</button><span class="grow"></span><span class="ovtopnav"><span class="small muted">${f.idx+1} / ${f.list.length}</span><button class="iconbtn" data-action="ov-prev" title="Предыдущий" ${f.idx===0?'disabled':''}>${ic('left')}</button><button class="iconbtn" data-action="ov-next" title="Следующий" ${f.idx>=f.list.length-1?'disabled':''}>${ic('right')}</button></span></div>
   <div class="qhead"><span class="tag brand">${esc(it.s.name)}</span><span class="tag">${TYPES[q.type]}</span><span class="tag">№${q.id}</span></div>
   <div class="qtext">${esc(q.text)}</div>
   ${q.img?`<img class="qimg" src="${esc(q.img)}" alt="Иллюстрация к вопросу" loading="lazy">`:''}
   ${reviewHTML(q)}
-  <div class="savebar"><button class="btn soft" data-action="edit-question" data-sid="${esc(it.s.id)}" data-qid="${q.id}">${ic('pencil')} Редактировать</button><button class="btn ghost" data-action="start-subject" data-id="${esc(it.s.id)}">${ic('play')} Тест по предмету</button></div>`;
+  <div class="savebar"><button class="btn soft" data-action="edit-question" data-sid="${esc(it.s.id)}" data-qid="${q.id}">${ic('pencil')} Редактировать</button><button class="btn ghost" data-action="start-subject" data-id="${esc(it.s.id)}">${ic('play')} Тест по предмету</button></div>
+  ${f.list.length>1?`<div class="ovpager" aria-label="Листание вопросов"><button class="ovpbtn" data-action="ov-prev" aria-label="Предыдущий вопрос" ${f.idx===0?'disabled':''}>${ic('left')}</button><span class="ovpcount">${f.idx+1} / ${f.list.length}</span><button class="ovpbtn" data-action="ov-next" aria-label="Следующий вопрос" ${f.idx>=f.list.length-1?'disabled':''}>${ic('right')}</button></div><div class="ovpager-space"></div>`:''}`;
 }
 
 /* ---------- mistakes ---------- */
@@ -664,6 +691,7 @@ function vMistakes(){
     const s=subjectById(m.subjectId);
     return `<div class="ovrow" style="display:flex;gap:8px;align-items:flex-start;content-visibility:auto;contain-intrinsic-size:auto 84px">
       <button class="grow" style="text-align:left" data-action="mistake-open" data-i="${i}"><div class="qtext">${esc(m.question.text)}</div><div class="qmeta"><span class="tag">${TYPE_SHORT[m.question.type]||m.question.type}</span><span class="subj">${esc(s?s.name:'предмет удалён')}</span></div></button>
+      <button class="iconbtn" data-action="mistake-edit" data-i="${i}" title="Редактировать вопрос (например, неверный правильный ответ)">${ic('pencil')}</button>
       <button class="iconbtn" data-action="mistake-del" data-i="${i}" title="Убрать из ошибок">${ic('x')}</button>
     </div>`;
   }).join('')}</div>`;
@@ -697,18 +725,19 @@ function vData(){
   </div></div>
   <div class="sect"><h2>Хранилище</h2><div class="panel">
     <div class="drow" style="display:block"><div class="rowline"><div class="grow"><div class="dt">Занято: ${kb} КБ из ~5 МБ</div><div class="dd">Данные хранятся только в этом браузере. Делайте экспорт перед очисткой браузера или переносом на другое устройство.</div></div></div><div class="storagebar"><div style="width:${pct.toFixed(1)}%"></div></div></div>
+    <div class="drow">${ic('db')}<div class="grow"><div class="dt">Демо-набор ПДД</div><div class="dd">11 вопросов всех типов, чтобы попробовать тренажёр</div></div><button class="btn sm soft" data-action="load-demo">Загрузить</button></div>
     <div class="drow">${ic('alert')}<div class="grow"><div class="dt" style="color:var(--bad)">Сбросить всё</div><div class="dd">Удалит предметы, ошибки, настройки и незавершённый тест</div></div><button class="btn sm dghost" data-action="reset-all">Сбросить</button></div>
   </div></div>`;
 }
 
 /* ---------- editor ---------- */
 function openEditor(sid,qid,from){
-  const s=subjectById(sid);if(!s)return;
+  const s=subjectById(sid);if(!s){toast('Предмет этого вопроса удалён — вопрос можно только убрать из ошибок');return;}
   let draft;
   if(qid==null){
     draft={id:null,type:'single-answer-question',text:'',options:['',''],correctAnswer:null};
   }else{
-    const q=s.questions.find(x=>x.id===Number(qid));if(!q)return;
+    const q=s.questions.find(x=>x.id===Number(qid));if(!q){toast('Вопрос не найден в данных — возможно, он был удалён');return;}
     draft=JSON.parse(JSON.stringify(q));
     if(draft.type==='sequence-question'&&Array.isArray(draft.correctAnswer)){
       draft.lines=draft.correctAnswer.map(i=>draft.lines[i]);
@@ -758,6 +787,8 @@ function vEditor(){
   return `<div class="backrow"><button class="linkbtn" data-action="ed-cancel">${ic('left')} Отмена</button></div>
   <h1 class="vt">${isNew?'Новый вопрос':'Вопрос №'+e.qid}</h1>
   <div class="qhead"><span class="tag brand">${esc(s?s.name:'')}</span>${isNew?`<select data-change="ed-type" style="height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px;font-size:13.5px">${Object.keys(TYPES).map(t=>`<option value="${t}" ${d.type===t?'selected':''}>${TYPES[t]}</option>`).join('')}</select>`:`<span class="tag">${TYPES[d.type]}</span>`}</div>
+  ${e.from==='test'?'<p class="small muted" style="margin:0 0 12px">После сохранения вопрос в текущем тесте обновится, а ответ на него нужно будет дать заново.</p>':''}
+  ${e.from==='result'?'<p class="small muted" style="margin:0 0 12px">После сохранения результат теста будет пересчитан с новым правильным ответом.</p>':''}
   <div class="field"><label>Текст вопроса</label><textarea class="tarea" data-bind="text" placeholder="Введите текст вопроса">${esc(d.text)}</textarea></div>
   <div class="field"><label>Изображение (необязательно): ссылка или файл</label>
     ${d.img?`<img class="qimg" src="${esc(d.img)}" alt="Изображение вопроса" style="max-height:180px">`:''}
@@ -765,7 +796,7 @@ function vEditor(){
     <div class="rowline" style="margin-top:8px"><button class="btn sm ghost" data-action="ed-img-file">${ic('upload')} Загрузить файл</button>${d.img?`<button class="btn sm dghost" data-action="ed-img-del">${ic('trash')} Удалить изображение</button>`:''}</div>
   </div>
   ${edTypeFields(d)}
-  <div class="savebar"><button class="btn" data-action="ed-save">${ic('check')} Сохранить</button>${!isNew?`<button class="btn dghost" data-action="ed-delete">${ic('trash')} Удалить вопрос</button>`:''}<button class="btn ghost" data-action="ed-cancel">Отмена</button></div>`;
+  <div class="savebar"><button class="btn" data-action="ed-save">${ic('check')} Сохранить</button>${!isNew&&e.from!=='test'?`<button class="btn dghost" data-action="ed-delete">${ic('trash')} Удалить вопрос</button>`:''}<button class="btn ghost" data-action="ed-cancel">Отмена</button></div>`;
 }
 function edRefresh(){$('#view').innerHTML=vEditor();}
 function edValidate(d){
@@ -807,12 +838,25 @@ function edSave(){
     const i=s.questions.findIndex(q=>q.id===qid);
     d.id=qid;s.questions[i]=d;
   }
+  const from=e.from;
+  let cleared=0;
   mistakes=mistakes.map(m=>mKey(m.subjectId,m.question.id)===mKey(e.sid,qid)?{...m,question:JSON.parse(JSON.stringify(d))}:m);
+  if(from!=='result'){
+    // если после правки ключа сохранённый ответ пользователя стал верным — ошибка больше не ошибка
+    mistakes=mistakes.filter(m=>{
+      if(mKey(m.subjectId,m.question.id)!==mKey(e.sid,qid))return true;
+      if(m.userAnswer!=null&&isCorrect(d,m.userAnswer)){cleared++;return false;}
+      return true;
+    });
+  }
   saveData();saveMistakes();
-  toast('Сохранено');
-  const from=e.from;ui.edit=null;
+  ui.edit=null;
+  let msg=cleared?'Сохранено: ваш ответ верен — вопрос убран из ошибок':'Сохранено';
   if(from==='overview-detail'){ovCompute();ui.ov.idx=Math.max(0,ui.ov.list.findIndex(x=>String(x.s.id)===e.sid&&x.q.id===qid));go('overview-detail');}
+  else if(from==='result'){const changed=regradeResult(e.sid,qid,d);go('result');msg=changed?'Вопрос исправлен — результат пересчитан':'Вопрос обновлён';}
+  else if(from==='test'){refreshSessionQuestion(e.sid,qid,d);go('test');msg='Вопрос обновлён — ответьте на него заново';}
   else go(from==='mistakes'?'mistakes':'data');
+  toast(msg);
 }
 
 /* ---------- test engine ---------- */
@@ -882,7 +926,7 @@ function bindTest(){
 }
 function answeredCount(){return Object.keys(session.answers).length;}
 function renderQuestion(){
-  if(!session)return;
+  if(!session||ui.view!=='test')return;
   const i=session.idx;const it=session.items[i];const q=it.q;
   $('#tprogbar').style.width=((i+1)/session.total*100)+'%';
   $('#tmeta').textContent=`Вопрос ${i+1} из ${session.total} · отвечено ${answeredCount()}`;
@@ -890,7 +934,7 @@ function renderQuestion(){
   $('#btnNext').innerHTML=i===session.total-1?'К завершению '+ic('flag'):'Далее '+ic('right');
   $('#qmapwrap').innerHTML=ui.mapOpen?`<div class="qmap">${session.items.map((_,k)=>`<button data-action="map-jump" data-k="${k}" class="${session.answers[k]!==undefined?'done':''} ${k===i?'cur':''}">${k+1}</button>`).join('')}</div><button class="btn wide" data-action="finish-request" style="margin-bottom:12px">${ic('flag')} Завершить тест</button>`:'';
   const ans=session.answers[i];
-  let h=`<div class="qhead"><span class="tag">${TYPES[q.type]}</span></div><div class="qtext">${esc(q.text)}</div>`;
+  let h=`<div class="qhead"><span class="tag">${TYPES[q.type]}</span><span class="grow"></span><button class="linkbtn" style="display:inline-flex;align-items:center;gap:4px" data-action="test-fix" title="Открыть редактор: исправить текст, варианты или правильный ответ">${ic('pencil')} Исправить вопрос</button></div><div class="qtext">${esc(q.text)}</div>`;
   if(q.img)h+=`<img class="qimg" src="${esc(q.img)}" alt="Иллюстрация к вопросу" loading="lazy">`;
   if(q.type==='single-answer-question'){
     const perm=it.perm||q.options.map((_,k)=>k);
@@ -1016,12 +1060,50 @@ function finishTest(auto){
   go('result');
 }
 
+/* ---------- regrade after question fix ---------- */
+function regradeResult(sid,qid,newQ){
+  const r=ui.lastResult;if(!r)return false;
+  const key=mKey(sid,qid);let changed=false;
+  r.results.forEach(x=>{
+    if(mKey(x.subjectId,x.q.id)!==key)return;
+    x.q=JSON.parse(JSON.stringify(newQ));
+    const st=x.ans===undefined||x.ans===null?'blank':isCorrect(x.q,x.ans)?'correct':'wrong';
+    if(st!==x.status)changed=true;
+    x.status=st;
+    const mi=mistakes.findIndex(m=>mKey(m.subjectId,m.question.id)===key);
+    if(st==='correct'){
+      if(mi>=0){mistakes.splice(mi,1);if(r.mode==='practice')r.removed++;}
+    }else if(mi>=0){
+      mistakes[mi].question=JSON.parse(JSON.stringify(x.q));
+      mistakes[mi].userAnswer=x.ans===undefined?null:x.ans;
+    }else{
+      mistakes.push({subjectId:x.subjectId,question:JSON.parse(JSON.stringify(x.q)),userAnswer:x.ans===undefined?null:x.ans});
+    }
+  });
+  r.correct=r.results.filter(x=>x.status==='correct').length;
+  r.wrong=r.results.filter(x=>x.status==='wrong').length;
+  r.blank=r.results.filter(x=>x.status==='blank').length;
+  saveMistakes();
+  return changed;
+}
+function refreshSessionQuestion(sid,qid,newQ){
+  if(!session)return;
+  const it=session.items[session.idx];
+  if(!it||mKey(it.subjectId,it.q.id)!==mKey(sid,qid))return;
+  it.q=JSON.parse(JSON.stringify(newQ));
+  const fresh=makeItem({q:it.q,subjectId:it.subjectId});
+  it.perm=fresh.perm;it.rperm=fresh.rperm;it.sperm=fresh.sperm;
+  delete session.answers[session.idx];
+  ui.seqOrder=null;ui.matchSel=null;ui.lock=false;
+  saveSession();
+}
+
 /* ---------- result ---------- */
 function vResult(){
   const r=ui.lastResult;if(!r)return vHome();
   const pct=r.total?Math.round(r.correct*100/r.total):0;
   const pass=pct>=70;
-  const bad=r.results.filter(x=>x.status!=='correct');
+  const bad=r.results.map((x,k)=>({x,k})).filter(o=>o.x.status!=='correct');
   let h=`<div class="panel res-hero">
     <div class="small muted">${esc(r.title)}${r.auto?' · время вышло':''}</div>
     <div class="res-pct ${pass?'ok':'bad'}">${pct}%</div>
@@ -1037,10 +1119,11 @@ function vResult(){
   if(mistakes.length)h+=`<button class="btn" data-action="start-practice">${ic('play')} Проработать ошибки (${mistakes.length})</button>`;
   h+=`<button class="btn soft" data-action="retry-test">${ic('shuffle')} Ещё раз</button><button class="btn ghost" data-action="nav" data-view="home">На главную</button></div>`;
   if(bad.length){
-    h+=`<div class="sect"><h2>Разбор ошибок</h2><div class="panel">`+bad.map(x=>`<div class="wrongitem">
+    h+=`<div class="sect"><h2>Разбор ошибок</h2><p class="small muted" style="margin:0 2px 8px">Если правильный ответ в вопросе задан неверно — нажмите «Исправить вопрос»: результат пересчитается, а ошибка исчезнет из списка.</p><div class="panel">`+bad.map(({x,k})=>`<div class="wrongitem">
       <div class="qt">${esc(x.q.text)}</div>
       ${x.status==='blank'?`<div class="ansline mut">Без ответа</div>`:`<div class="ansline bad">Ваш ответ: ${esc(answerText(x.q,x.ans))}</div>`}
       <div class="ansline ok">Правильный ответ: ${esc(correctText(x.q))}</div>
+      <div class="rowline" style="margin-top:8px"><button class="btn sm ghost" data-action="result-fix" data-k="${k}">${ic('pencil')} Исправить вопрос</button></div>
     </div>`).join('')+`</div></div>`;
   }
   return h;
@@ -1139,6 +1222,9 @@ const handlers={
   'ov-prev':()=>{if(ui.ov.idx>0){ui.ov.idx--;render();window.scrollTo(0,0);}},
   'ov-next':()=>{if(ui.ov.idx<ui.ov.list.length-1){ui.ov.idx++;render();window.scrollTo(0,0);}},
   'edit-question':el=>openEditor(el.dataset.sid,el.dataset.qid,ui.view),
+  'result-fix':el=>{const r=ui.lastResult;if(!r)return;const x=r.results[Number(el.dataset.k)];if(x)openEditor(x.subjectId,x.q.id,'result');},
+  'test-fix':()=>{if(!session)return;const it=session.items[session.idx];openEditor(it.subjectId,it.q.id,'test');},
+  'mistake-edit':el=>{const m=mistakes[Number(el.dataset.i)];if(m)openEditor(m.subjectId,m.question.id,'mistakes');},
   'mistake-open':el=>{
     const i=Number(el.dataset.i);
     ui.ov.list=mistakes.map(m=>({s:subjectById(m.subjectId)||{id:m.subjectId,name:'Предмет удалён',questions:[]},q:m.question}));
@@ -1187,7 +1273,16 @@ const handlers={
       saveData();saveMistakes();
       const from=e.from;ui.edit=null;
       if(from==='overview-detail'){ovCompute();ui.ov.idx=Math.min(ui.ov.idx,Math.max(0,ui.ov.list.length-1));go(ui.ov.list.length?'overview-detail':'overview');}
-      else go('data');
+      else if(from==='result'&&ui.lastResult){
+        const r=ui.lastResult;
+        r.results=r.results.filter(x=>mKey(x.subjectId,x.q.id)!==mKey(e.sid,e.qid));
+        r.total=r.results.length;
+        r.correct=r.results.filter(x=>x.status==='correct').length;
+        r.wrong=r.results.filter(x=>x.status==='wrong').length;
+        r.blank=r.results.filter(x=>x.status==='blank').length;
+        go('result');
+      }
+      else go(from==='mistakes'?'mistakes':'data');
       toast('Вопрос удалён');
     }
   },
@@ -1401,4 +1496,3 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 </script>
 </body>
 </html>
-
